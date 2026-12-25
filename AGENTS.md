@@ -454,7 +454,8 @@ Generated files are excluded from the formatter or linter that owns their
 shape: `CHANGELOG.md` from markdownlint and `.release-please-manifest.json`
 from Prettier, both because release-please rewrites them on every release. A
 linter cannot win an argument with a generator, and losing it turns each
-release pull request red for no reason.
+release pull request red for no reason. `.fripouille.yml`, which frip writes, is
+excluded from Prettier for the same reason.
 
 ### Continuous integration
 
