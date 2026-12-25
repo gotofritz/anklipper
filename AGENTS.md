@@ -152,7 +152,8 @@ Before starting substantial work:
    non-technical user would notice, the developer guide for anything that
    changes how the project is built or tested.
 
-Prefer the project's existing pnpm scripts over invoking tools directly.
+Prefer the `make` targets (`make help` lists them), then the project's pnpm
+scripts, over invoking tools directly.
 
 ## Decision Order
 
@@ -362,18 +363,12 @@ automated tests.
 
 Run the project's complete check command before every PR.
 
-Use the commands defined in `package.json` / project documentation, typically
-including:
-
 ```bash
-pnpm test
-pnpm run check
-pnpm run lint
-pnpm run build
+make qa
 ```
 
-Do not assume these exact commands exist; use the project's actual scripts as
-the source of truth.
+It lints, checks the formatting and the types, runs the tests and the hooks'
+tests, and builds for both browsers. CI runs the same command.
 
 ## Environment
 
