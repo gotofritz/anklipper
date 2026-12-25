@@ -15,3 +15,6 @@ pnpm-lock.yaml
 # release-please rewrites this on every release; a formatter fighting it would
 # turn every release PR red.
 .release-please-manifest.json
+
+# frip rewrites this in its own style each time a shared file is adopted.
+.fripouille.yml

@@ -102,14 +102,18 @@ before writing code. A subplan written in advance is a proposal, not a spec.
 
 ## Getting started
 
-Run `pnpm install` — its `postinstall` runs `wxt prepare`, which generates
+Run `make setup`. It installs the git hooks, which need
+[pre-commit](https://pre-commit.com/), and runs `pnpm install`, whose
+`postinstall` runs `wxt prepare`, which generates
 `.wxt/` (the TypeScript config the root `tsconfig.json` extends, plus the
 types for WXT's auto-imported globals). Nothing typechecks or lints before
 that has run.
 
-From there, use the project's own scripts for dev, test, lint, typecheck, and
-build. `package.json` is the source of truth for their names; this guide does
-not duplicate them.
+From there, use `make` for dev, test, lint, typecheck, and build: `make help`
+lists every target, and `make qa` runs everything that must pass before a pull
+request. The targets run `package.json`'s scripts, under the names they have
+in every repository. `mk/common.mk` is shared with those repositories and
+managed by `frip`, so do not edit it here.
 
 Development runs against **Firefox** and a **persistent profile**, kept under
 `.wxt/firefox-data` and configured in `wxt.config.ts`. A temporary install in
@@ -315,7 +319,7 @@ AnkiConnect. *Checking it in Firefox* is still what signs work off.
 Install the commit hooks once after cloning:
 
 ```bash
-pre-commit install --install-hooks
+make setup   # runs pre-commit install --install-hooks
 ```
 
 They check whitespace and file hygiene, shell scripts, Markdown, Prettier

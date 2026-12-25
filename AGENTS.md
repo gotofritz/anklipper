@@ -152,7 +152,8 @@ Before starting substantial work:
    non-technical user would notice, the developer guide for anything that
    changes how the project is built or tested.
 
-Prefer the project's existing pnpm scripts over invoking tools directly.
+Prefer the `make` targets (`make help` lists them), then the project's pnpm
+scripts, over invoking tools directly.
 
 ## Decision Order
 
@@ -362,18 +363,12 @@ automated tests.
 
 Run the project's complete check command before every PR.
 
-Use the commands defined in `package.json` / project documentation, typically
-including:
-
 ```bash
-pnpm test
-pnpm run check
-pnpm run lint
-pnpm run build
+make qa
 ```
 
-Do not assume these exact commands exist; use the project's actual scripts as
-the source of truth.
+It lints, checks the formatting and the types, runs the tests and the hooks'
+tests, and builds for both browsers. CI runs the same command.
 
 ## Environment
 
@@ -459,7 +454,8 @@ Generated files are excluded from the formatter or linter that owns their
 shape: `CHANGELOG.md` from markdownlint and `.release-please-manifest.json`
 from Prettier, both because release-please rewrites them on every release. A
 linter cannot win an argument with a generator, and losing it turns each
-release pull request red for no reason.
+release pull request red for no reason. `.fripouille.yml`, which frip writes, is
+excluded from Prettier for the same reason.
 
 ### Continuous integration
 

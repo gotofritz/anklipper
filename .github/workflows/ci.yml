@@ -45,10 +45,6 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm lint
-      - run: pnpm check
-      - run: pnpm test
-      - run: pnpm build
-      # Firefox is the target that ships (P5); Chrome only has to keep
-      # compiling, so the port never becomes a rewrite.
-      - run: pnpm build:chrome
+      # Builds for both browsers: Firefox is the target that ships (P5); Chrome
+      # only has to keep compiling, so the port never becomes a rewrite.
+      - run: make qa
