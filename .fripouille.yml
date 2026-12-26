@@ -7,3 +7,5 @@ synced:
     make/common: {version: 1, path: mk/common.mk}
     github/settings: {version: 2, path: infra/modules/repository/main.tf}
     github/pr-title: {version: 1, path: .github/workflows/pr-title.yml}
+    make/typescript: {version: 1, path: mk/typescript.mk}
+    github/audit-javascript: {version: 1, path: .github/workflows/audit-javascript.yml}
