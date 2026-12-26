@@ -18,3 +18,8 @@ pnpm-lock.yaml
 
 # frip rewrites this in its own style each time a shared file is adopted.
 .fripouille.yml
+
+# frip writes these, the same in every repository, so their layout is not ours.
+.github/workflows/audit-javascript.yml
+.github/workflows/pr-title.yml
+.github/workflows/terraform.yml
