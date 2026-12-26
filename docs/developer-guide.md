@@ -112,8 +112,23 @@ that has run.
 From there, use `make` for dev, test, lint, typecheck, and build: `make help`
 lists every target, and `make qa` runs everything that must pass before a pull
 request. The targets run `package.json`'s scripts, under the names they have
-in every repository. `mk/common.mk` is shared with those repositories and
-managed by `frip`, so do not edit it here.
+in every repository. `mk/common.mk` and `mk/typescript.mk` are shared with those
+repositories and managed by `frip`; what only this one needs goes in the
+`Makefile`.
+
+`make audit` looks up the locked packages, development ones too, in the list of
+known vulnerabilities, and fails for a high or critical one. It needs `jq` and
+is not part of `make qa`, because its answer changes when a vulnerability is
+published. CI runs it on every pull request and every Monday.
+
+Two settings in `package.json`, under `pnpm`, are there for the audit. Both are
+about `web-ext`, whose linter pins an old `cheerio`, and it only reads our own
+files. Remove them when a newer `web-ext` passes `make audit` without them:
+
+- `overrides` gives `cheerio` a newer `parse5` than it asks for.
+- `auditConfig.ignoreGhsas` leaves out two denial-of-service advisories in
+  `domutils` 3, `GHSA-42h4-gpjh-8xhf` and `GHSA-67qx-9g9r-35qr`: the fixed
+  version, 4.1, breaks the linter.
 
 Development runs against **Firefox** and a **persistent profile**, kept under
 `.wxt/firefox-data` and configured in `wxt.config.ts`. A temporary install in
