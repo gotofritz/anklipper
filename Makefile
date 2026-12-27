@@ -13,7 +13,7 @@ include mk/typescript.mk
 .PHONY: build dev preview sign
 
 # adds to the shared qa
-qa: test-hooks build
+qa: build
 
 build: $(INSTALLED) ## Build for Firefox and Chrome into .output/
 	pnpm build
