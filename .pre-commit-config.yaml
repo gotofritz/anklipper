@@ -2,10 +2,11 @@
 # cloning. CI runs the same hooks, so a clean commit here means a clean CI run.
 default_install_hook_types: [pre-commit, commit-msg]
 
-# .claude/ is vendored skills and plugin scripts. Never rewrite them —
+# .agents/ and .claude/ hold shared rules, skills and hooks, and frip manages
+# them: change them where they start. Never rewrite them —
 # trailing spaces are a hard line break in Markdown, so "fixing" them
 # changes how a skill renders.
-exclude: ^\.claude/(skills|plugins)/
+exclude: ^(\.agents/|\.claude/(hooks|skills|plugins)/)
 
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
@@ -31,19 +32,17 @@ repos:
     rev: v0.11.0.1-1
     hooks:
       - id: shellcheck
-        # caveman-*.sh are vendored skill scripts, not project code.
-        exclude: ^\.claude/hooks/caveman-
 
   - repo: https://github.com/igorshubovych/markdownlint-cli
     rev: v0.49.1
     hooks:
       - id: markdownlint
-        # .claude/ is vendored skills and plugin docs; CLAUDE.md is a
+        # .agents/ and .claude/ are shared rules and skills; CLAUDE.md is a
         # one-line import directive, not a document. CHANGELOG.md is written
         # by release-please, whose house style breaks MD004, MD012, and MD013
         # on every release — a linter cannot win an argument with a generator,
         # and nobody edits that file by hand anyway.
-        exclude: ^(\.claude/|CLAUDE\.md$|CHANGELOG\.md$)
+        exclude: ^(\.agents/|\.claude/|CLAUDE\.md$|CHANGELOG\.md$)
 
   - repo: https://github.com/compilerla/conventional-pre-commit
     rev: v4.4.0
@@ -89,15 +88,4 @@ repos:
         entry: pnpm test
         language: system
         files: \.(ts|js|mjs|cjs|svelte)$
-        pass_filenames: false
-
-  # The TDD gate's own tests. The gate blocks source modules with no test, so
-  # a broken gate silently stops enforcing TDD.
-  - repo: local
-    hooks:
-      - id: tdd-hook-tests
-        name: TDD hook tests
-        entry: bash .claude/hooks/test-check-tdd.sh
-        language: system
-        files: ^\.claude/hooks/
         pass_filenames: false

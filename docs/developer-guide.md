@@ -599,7 +599,8 @@ barrels, and entrypoints are exempt; keep logic out of them rather than using
 them to dodge the gate. `SKIP_TDD_HOOK=1` bypasses it, for prototypes and
 generated code only.
 
-The hook has its own tests: `.claude/hooks/test-check-tdd.sh`.
+The hook is shared with other repositories and managed by frip, and its tests are
+in [fripouille](https://github.com/gotofritz/fripouille).
 
 ## Checking it in Firefox
 
@@ -968,7 +969,7 @@ policy. Read it before contributing.
 
 ## Branches and commits
 
-Branches are `feature/<name>` or `fix/<name>`. Commits follow
+Branches are `[<issue>-]<type>-<slug>`, such as `fix-export-crash`. Commits follow
 [Conventional Commits](https://www.conventionalcommits.org/): `feat(anki):
 add notes through AnkiConnect`. Keep them small and atomic.
 
