@@ -6,89 +6,14 @@ into an Anki card, using the AnkiConnect add-on to talk to a local Anki.
 For what the extension does and how to use it, see the
 [README](../README.md).
 
-## Where things stand
+## Where to look
 
-M10 has landed. The flow works end to end — select text, choose **Create Anki
-Card**, edit the card in the sidebar, add it, and it is in Anki — and what it
-starts from is now the user's, not a constant.
-
-Underneath: the toolchain and CI are green (M1), the extension has its
-skeleton (M2) — three contexts talking over a typed message channel, every
-`browser.*` call behind a port in `src/platform/`, the MVP permission set and
-the pinned extension identity in the manifest — `src/core/` holds the card
-model (M3), `src/anki/` holds the AnkiConnect adapter and its error taxonomy
-(M4), `src/background/capture.ts` turns a gesture into a stored draft (M5),
-and `src/sidebar/` is the editor built on all of it (M6).
-
-M7 added what makes it usable rather than demonstrable: the draft is written
-to storage from the moment it exists and on every edit, a failed add keeps
-the card and offers a retry, a successful one clears the slot and says so,
-and a second selection made while a card is open waits and asks rather than
-overwriting it.
-
-M8 added settings. `src/core/settings.ts` is the schema — versioned from the
-first release, validated on every read, degrading key by key so a bad stored
-value cannot stop the extension starting; `src/core/settings-migrations.ts` is
-the runner that goes in front of it; `src/platform/settings-store.ts` and
-`remembered-store.ts` put both over `storage.local` under separate keys; and
-`src/options/` is the form, built on M6's view-model pattern and reusing its
-components. The AnkiConnect endpoint, timeout, and optional API key come from
-there too, and the deck a card went into is remembered for the next capture.
-
-M10 made the sidebar a real Anki note editor rather than a two-field
-approximation. Fields hold HTML, as Anki's own do, and are edited in a
-`contenteditable` with Anki's formatting toolbar and Anki's shortcuts; each
-one has an HTML source view and a sticky pin. `src/core/field-html.ts` is the
-one module that decides what a field's HTML may contain — an allowlist applied
-by rebuilding rather than filtering — and the runs it parses into are also the
-coordinate system that lets `src/core/field-cloze.ts` splice cloze braces into
-markup without the model changing at all. Deck and note-type pickers filter,
-tags complete from the collection, and a duplicate is shown on the first field
-rather than as a banner.
-
-M10a followed it, on the same branch, from the first real use: changing note
-type looked like it threw the selected text away. It did not — 3.2 stashes
-what a switch cannot carry — but Basic and Cloze share no field name, so the
-switch emptied every field and nothing said why. `CardDraft.scratch` is the
-answer: the selected text, plain, outside the field map, rendered as a
-landing area above the note type and never touched by a note-type change.
-Fields are filled from it by `sendToField`, and the stash is now named rather
-than silent.
-
-The skin came after it, from `docs/archive/13-add-css.md`: one stylesheet
-scoped to `#app`, riding selectors the markup already had, so no component
-`<style>` block changed and no `!important` appears anywhere. Its two
-typefaces are vendored under `public/fonts/` — see *Fonts* — and the two
-places CSS could not reach became real elements rather than `content:`
-strings: the status strip's marker, which now says which of the three
-connection states the panel actually found, and the colophon, which now
-carries the running extension's own version.
-
-That branch also closed the gap that would have met a first-time user.
-Firefox MV3 grants no host permission at install, so a new install shows
-`permission-missing` — and the only button under it was **Try again**, which
-could never have succeeded. It is now **Allow access to Anki**, which asks the
-browser from the click, and the retry is withheld for that one cause (9.7).
-
-**1.0.0 is what this ships as.** See *Releases* for how one is cut and why an
-unsigned build is not a release.
-
-Still open from M9, and deliberately not in 1.0.0: the diagnostics view, and
-the manual fallback screen that names the exact `webCorsOriginList` JSON for a
-user whose AnkiConnect refuses the extension's origin. Neither blocks a
-working install — the error copy in `src/sidebar/error-copy.ts` gives every M4
-cause its own fix — but both are what a user with an unusual AnkiConnect setup
-would want. M11 (media) and M12 (AI generation) are features on top of a
-working extension, not gaps in it.
-
-`docs/initial-context.md` is the authoritative description of that
-architecture. Read it before changing a layer boundary, a message shape, or a
-permission.
-
-`docs/plans/00-plan.md` is the index: pinned decisions, the milestone list,
-and which subplan covers each. Read the subplan for the milestone you are
-picking up — and revise it against what earlier milestones actually built
-before writing code. A subplan written in advance is a proposal, not a spec.
+- [`openspec/specs/`](../openspec/specs/) says what Anklipper does, one folder for
+  each area.
+- [`docs/design.md`](design.md) says how it is built and why. Read the section you
+  are about to change.
+- [`openspec/changes/`](../openspec/changes/) has what is proposed and not built.
+- `docs/archive/` has the plans of the milestones, M1 to M13, that led to 1.0.0.
 
 ## Prerequisites
 
@@ -212,11 +137,7 @@ are ours — from `src/manifest/manifest.ts` — and `.output/<target>/manifest.
 is the result. Two tests pin it: one on what this repository declares, one on
 what WXT emits for each target, since WXT adds Chrome's `sidePanel` permission
 by itself. Widening permissions therefore breaks a test. The ceiling is in
-`AGENTS.md` and the reasoning is in `docs/initial-context.md`.
-
-Update `docs/initial-context.md` in the same change as anything it describes:
-architecture, layer boundaries, messaging, the card model, AnkiConnect
-integration, or permissions.
+`AGENTS.md`, and the reasons are in [`docs/design.md`](design.md#permissions).
 
 ## Fonts
 
@@ -364,17 +285,8 @@ it as a Conventional Commit; a malformed title is dropped from the changelog
 silently, and the commit-msg hook cannot catch it, because that hook runs on
 the local commits the squash discards.
 
-A milestone's pull request is titled `feat(mN): <what shipped>`. The scope is
-the link to its plan: `m3` resolves to `docs/archive/03-*.md`, which is why
-archived plans keep their number and carry no date or SHA in the filename.
-Open the pull request description with an absolute link to that plan, so it
-reaches the squash commit body:
-
-```text
-Plan: https://github.com/gotofritz/anklipper/blob/main/docs/archive/03-card-draft-model-and-ports.md
-```
-
-`AGENTS.md` has the full rules under *Releases*.
+Entries scoped `mN` are the milestones from before OpenSpec: `m3` is the plan in
+`docs/archive/03-*.md`.
 
 ### What the user reads, and where it is written
 
@@ -588,6 +500,12 @@ every case — storage leaking between tests is the usual way an extension
 suite goes quietly wrong. Component tests use `@testing-library/svelte` with
 jest-dom's matchers, and unmount automatically between cases.
 
+Each scenario in `openspec/specs/` has a test, which names it in a comment above
+it. `tests/specs/` checks that with the rest of the tests, and `make scenarios`
+runs that check alone. OpenSpec is one of the development dependencies, so there
+is nothing more to install. [AGENTS.md](../AGENTS.md#specs) has the form of the
+comment.
+
 Coverage is reported but has no threshold. One arrives when there is enough
 behaviour for it to mean something.
 
@@ -757,9 +675,7 @@ configured. Expect `api-key-required`.
 
 Note the AnkiConnect version you tested against. Its canonical repository has
 moved to SourceHut and the GitHub tree may lag, so "which version" is part of
-the result. The outstanding items are listed under **Not done, and why** in
-`docs/archive/04-ankiconnect-adapter.md`; that is the file to update as they
-are confirmed.
+the result. What was confirmed so far is in `docs/archive/04-ankiconnect-adapter.md`.
 
 ### 6. Capturing a selection
 
@@ -951,15 +867,14 @@ The development harness is built from the settings as of the background's last
 start, so change an endpoint and reload the extension before using
 `anklipper.survey()` against it.
 
-## Plans and documentation
+## Specs and documentation
 
-- `docs/plans/00-plan.md` — the index. Changes only when scope, ordering, or
-  a pinned decision changes.
-- `docs/plans/NN-<name>.md` — one subplan per milestone.
-- `docs/archive/` — completed plans, archived in the same pull request that
-  completes them, keeping their number: `NN-<original-name>.md`.
-- `CHANGELOG.md` — generated. A milestone appears as the entry its pull
-  request title becomes, and its scope names the archived plan.
+- `openspec/specs/` — what Anklipper does. A change to behaviour starts as a
+  proposal in `openspec/changes/`, and changes the specs when it is archived.
+  [The rules](../.agents/rules/openspec.md) have the steps.
+- `docs/design.md` — how it is built, and why.
+- `docs/archive/` — the plans from before OpenSpec. History only.
+- `CHANGELOG.md` — generated.
 - `README.md` — for people using the extension, not building it. Keep it in
   plain language.
 

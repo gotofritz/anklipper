@@ -18,6 +18,7 @@ describe("capText", () => {
 
   // 5.3, and the risk note: select-all on a long article is megabytes, and the
   // cap has to bite before any of it crosses a message boundary.
+  // @openspec capture#long-selection
   it("truncates at the cap and says so", () => {
     const capped = capText("y".repeat(SELECTION_CAP + 1), SELECTION_CAP);
 

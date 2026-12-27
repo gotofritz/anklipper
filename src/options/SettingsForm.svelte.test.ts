@@ -27,6 +27,7 @@ function renderForm(
 }
 
 describe("the settings form", () => {
+  // @openspec settings#labelled
   it("labels every control, so it can be reached from the keyboard", async () => {
     renderForm();
 
@@ -44,6 +45,7 @@ describe("the settings form", () => {
     expect(screen.getByLabelText("AnkiConnect API key")).toBeVisible();
   });
 
+  // @openspec settings#chosen-from-anki
   it("offers Anki's decks", async () => {
     renderForm();
 
@@ -56,6 +58,7 @@ describe("the settings form", () => {
   });
 
   // Test 2 of the M8 plan, at the surface the user touches.
+  // @openspec settings#saved
   it("saves what was chosen", async () => {
     const { settings } = renderForm();
 
@@ -70,6 +73,7 @@ describe("the settings form", () => {
     expect(await screen.findByText("Settings saved.")).toBeVisible();
   });
 
+  // @openspec settings#not-valid
   it("says which setting is wrong instead of saving it", async () => {
     const { settings } = renderForm();
 
@@ -86,6 +90,7 @@ describe("the settings form", () => {
     expect(stored.ok && stored.value.endpoint).toBe(DEFAULT_SETTINGS.endpoint);
   });
 
+  // @openspec settings#not-valid
   it("marks the field that failed validation for a screen reader", async () => {
     renderForm();
 
@@ -102,6 +107,7 @@ describe("the settings form", () => {
   });
 
   // 8.5a: the key is stored like any other setting, and shown like a password.
+  // @openspec privacy#on-the-settings-page
   it("does not put the API key on screen in plain text", async () => {
     renderForm(createFakeSettingsStore({ apiKey: "s3cret" }));
 
@@ -123,6 +129,7 @@ describe("the settings form", () => {
     expect(stored.ok && stored.value).toEqual(DEFAULT_SETTINGS);
   });
 
+  // @openspec settings#anki-not-reachable
   it("says so when Anki cannot be reached, and still lets the rest be edited", async () => {
     const anki = createFakeAnkiClient({});
     anki.failWith({ kind: "anki-not-running", message: "closed" });
@@ -149,6 +156,7 @@ describe("the settings form", () => {
     expect(stored.ok && stored.value.defaultTags).toEqual(["imported"]);
   });
 
+  // @openspec settings#offered
   it("offers only the chosen note type's fields to map the source into", async () => {
     renderForm();
 
@@ -169,6 +177,7 @@ describe("the settings form", () => {
 });
 
 describe("the permission a configured endpoint needs", () => {
+  // @openspec settings#permission-refused
   it("says so, and keeps the setting, when the browser refuses", async () => {
     const { settings } = renderForm(
       createFakeSettingsStore(),

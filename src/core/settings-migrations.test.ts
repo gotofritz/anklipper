@@ -45,6 +45,7 @@ describe("running migrations", () => {
     expect(migrated.defaultDeck).toBe("Spanish");
   });
 
+  // @openspec settings#older
   it("changes nothing when run a second time", () => {
     const once = runMigrations({ defaultDeck: "Spanish" });
 
@@ -66,6 +67,7 @@ describe("running migrations", () => {
     expect(from1.steps).toEqual(["a", "b"]);
   });
 
+  // @openspec settings#newer
   it("does not touch a payload written by a newer version", () => {
     const newer = { version: 99, futureThing: true };
 

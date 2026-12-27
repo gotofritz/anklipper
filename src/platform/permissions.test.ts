@@ -88,6 +88,7 @@ describe("permissions", () => {
  * longer a constant: it is whichever loopback port the user configured.
  */
 describe("hostPermissionFor", () => {
+  // @openspec settings#another-port
   it("asks for the endpoint's own origin", () => {
     expect(hostPermissionFor("http://127.0.0.1:9999")).toEqual({
       origins: ["http://127.0.0.1:9999/*"],

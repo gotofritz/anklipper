@@ -54,6 +54,7 @@ const DRAFT_CODES: readonly DraftIssueCode[] = [
 ];
 
 describe("what to tell the user about an AnkiConnect failure", () => {
+  // @openspec anki-connection#each-with-its-fix
   it("gives every cause both a cause and a next action", () => {
     for (const kind of ANKI_KINDS) {
       const copy = ankiErrorCopy({ kind, message: "whatever Anki said" });
@@ -65,6 +66,7 @@ describe("what to tell the user about an AnkiConnect failure", () => {
 
   // 6.4 and M4's taxonomy exist because each cause has a different fix. One
   // shared sentence would put them straight back into "something went wrong".
+  // @openspec anki-connection#each-with-its-fix
   it("says something different about each cause", () => {
     const causes = ANKI_KINDS.map(
       (kind) => ankiErrorCopy({ kind, message: "whatever Anki said" }).cause,
@@ -89,6 +91,7 @@ describe("what to tell the user about an AnkiConnect failure", () => {
 
   // The add-on's error strings are the only information an API-level failure
   // carries, so a cause that dropped them would be worse than useless.
+  // @openspec anki-connection#refused-by-anki
   it("keeps Anki's own words when there is nothing more specific", () => {
     const copy = ankiErrorCopy({
       kind: "api-error",
@@ -106,6 +109,7 @@ describe("what to tell the user about a refused cloze edit", () => {
     }
   });
 
+  // @openspec cloze#overlap
   it("names the deletion the selection collided with", () => {
     const copy = clozeIssueCopy({
       code: "cloze-overlap",
@@ -218,6 +222,7 @@ describe("what to tell the user about a setting they cannot save", () => {
     ).toContain("two words");
   });
 
+  // @openspec privacy#in-errors
   it("never repeats an API key back, whatever the issue says", () => {
     expect(
       settingsIssueCopy({ code: "endpoint-invalid", message: "s3cret" }),

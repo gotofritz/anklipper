@@ -28,6 +28,7 @@
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
+    "@fission-ai/openspec": "2.4.1",
     "@sveltejs/vite-plugin-svelte": "7.3.3",
     "@testing-library/jest-dom": "7.0.1",
     "@testing-library/svelte": "5.4.2",
@@ -55,7 +56,8 @@
     "overrides": {
       "parse5@7": "^8.1.1",
       "parse5-htmlparser2-tree-adapter@7": "^8.0.0",
-      "parse5-parser-stream@7": "^8.1.1"
+      "parse5-parser-stream@7": "^8.1.1",
+      "tar@7": "^8.0.2"
     },
     "auditConfig": {
       "ignoreGhsas": [

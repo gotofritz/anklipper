@@ -71,6 +71,7 @@ describe("what the editor knows before it has asked Anki anything", () => {
     expect(model.noteTypes.kind).toBe("idle");
   });
 
+  // @openspec note-types#waiting-for-anki
   it("offers the draft's own deck and note type before any list arrives", () => {
     const { model } = modelFor();
 
@@ -80,6 +81,7 @@ describe("what the editor knows before it has asked Anki anything", () => {
 });
 
 describe("loading what Anki holds", () => {
+  // @openspec note-types#lists
   it("ends up with the decks and note types Anki reported", async () => {
     const { model } = modelFor();
     await model.load();
@@ -167,6 +169,7 @@ describe("editing the draft", () => {
     expect(model.draft.tags).toEqual(["capitals"]);
   });
 
+  // @openspec adding-cards#tag-with-a-space
   it("refuses a tag Anki would store as two, and says why", () => {
     const { model } = modelFor();
     model.addTag("two words");
@@ -292,6 +295,7 @@ describe("duplicates", () => {
     expect(model.duplicate).toEqual({ kind: "ready", value: false });
   });
 
+  // @openspec adding-cards#field-changed
   it("re-checks against the edited draft", async () => {
     const { model } = modelFor(
       BASIC_DRAFT,
@@ -305,6 +309,7 @@ describe("duplicates", () => {
   });
 
   // A warning about text the user has already replaced is worse than none.
+  // @openspec adding-cards#field-changed
   it("stops claiming a duplicate once the first field changes", async () => {
     const { model } = modelFor(
       BASIC_DRAFT,
@@ -317,6 +322,7 @@ describe("duplicates", () => {
     expect(model.duplicate.kind).toBe("idle");
   });
 
+  // @openspec adding-cards#check-failed
   it("reports a check it could not make rather than claiming no duplicate", async () => {
     const anki = createFakeAnkiClient();
     anki.failWith({ kind: "timeout", message: "no answer" });
@@ -345,6 +351,7 @@ describe("adding the card", () => {
     expect(model.submission).toEqual({ kind: "added", noteId: 1 });
   });
 
+  // @openspec adding-cards#added-all-the-same
   it("adds a duplicate the user went ahead with", async () => {
     const { model, anki } = modelFor(
       BASIC_DRAFT,
@@ -421,6 +428,7 @@ describe("persisting what the user types", () => {
     vi.useRealTimers();
   });
 
+  // @openspec drafts#edits
   it("writes the edit once the typing stops", async () => {
     const { model, drafts } = modelFor(BASIC_DRAFT, undefined, {
       debounceMs: 50,
@@ -435,6 +443,7 @@ describe("persisting what the user types", () => {
 
   // Writing on every keystroke is the wasteful half of M7's risk; writing
   // only on blur is the half that loses the last field.
+  // @openspec drafts#edits
   it("writes once for a run of keystrokes, and writes the last of them", async () => {
     const writes: string[] = [];
     const drafts = createFakeDraftStore(BASIC_DRAFT);
@@ -472,6 +481,7 @@ describe("persisting what the user types", () => {
 
   // The draft has to be safe before the card goes anywhere: a failed add is
   // the case 7.2 exists for, and it must leave the edits behind.
+  // @openspec adding-cards#last-edit
   it("flushes the outstanding edit before it submits", async () => {
     const anki = createFakeAnkiClient({ noteTypes: [BASIC] });
     anki.failWith({ kind: "anki-not-running", message: "nothing answered" });
@@ -486,6 +496,7 @@ describe("persisting what the user types", () => {
     expect(stored.ok && stored.value?.fields["Back"]).toBe("Paris");
   });
 
+  // @openspec drafts#closing-while-typing
   it("flushes on demand, for a sidebar that is about to close", async () => {
     const { model, drafts } = modelFor(BASIC_DRAFT, undefined, {
       debounceMs: 5_000,
@@ -513,6 +524,7 @@ describe("persisting what the user types", () => {
     });
   });
 
+  // @openspec drafts#not-stored
   it("stops saying so once a write gets through", async () => {
     const drafts = createFakeDraftStore(BASIC_DRAFT);
     drafts.failWith({ kind: "write-failed", message: "quota exceeded" });
@@ -567,6 +579,7 @@ describe("persisting what the user types", () => {
     });
   });
 
+  // @openspec drafts#late-edit
   it("does not overwrite the card that took the slot", async () => {
     const later = draftOf(BASIC, { Front: "Capital of Germany?" });
     const newer = { ...later, createdAt: "2026-01-01T12:05:00.000Z" };
@@ -731,6 +744,7 @@ describe("reconciling the note type against Anki", () => {
     fields: ["Front", "Reverse"],
   });
 
+  // @openspec note-types#field-gone
   it("remaps the draft onto the fields Anki reports now", async () => {
     const { model } = modelFor(
       draftOf(BASIC, { Front: "Capital of France?", Back: "Paris" }),
@@ -763,6 +777,7 @@ describe("reconciling the note type against Anki", () => {
     expect(model.isCloze).toBe(true);
   });
 
+  // @openspec note-types#unchanged
   it("leaves an unchanged draft alone", async () => {
     const { model } = modelFor();
     const before = model.draft;
@@ -772,6 +787,7 @@ describe("reconciling the note type against Anki", () => {
     expect(model.draft).toBe(before);
   });
 
+  // @openspec note-types#unknown-to-anki
   it("leaves the draft alone when Anki does not report its note type", async () => {
     const { model } = modelFor(
       BASIC_DRAFT,
@@ -785,6 +801,7 @@ describe("reconciling the note type against Anki", () => {
 });
 
 describe("formatting a field (10.2)", () => {
+  // @openspec field-editing#applied
   it("bolds the selection and leaves the rest alone", () => {
     const { model } = modelFor();
 
@@ -793,6 +810,7 @@ describe("formatting a field (10.2)", () => {
     expect(model.draft.fields.Front).toBe("<b>Capital</b> of France?");
   });
 
+  // @openspec field-editing#taken-off
   it("toggles the mark off when the selection already carries it", () => {
     const { model } = modelFor();
 
@@ -829,6 +847,7 @@ describe("formatting a field (10.2)", () => {
   });
 
   // 10.5: whatever route content takes into a field, it arrives sanitised.
+  // @openspec field-editing#scripts-and-styles
   it("sanitises what is set into a field", () => {
     const { model } = modelFor();
 
@@ -888,6 +907,7 @@ describe("the collection's tags (10.9)", () => {
 
   // Completion is a convenience. A collection that will not report its tags
   // must not stop a card being made.
+  // @openspec adding-cards#tags-not-readable
   it("survives a collection that will not report them", async () => {
     const anki = createFakeAnkiClient({ decks: ["Geography"] });
     anki.failWith({ kind: "anki-not-running", message: "refused" });
@@ -901,6 +921,7 @@ describe("the collection's tags (10.9)", () => {
 });
 
 describe("sticky fields (10.6)", () => {
+  // @openspec sticky-fields#pinned
   it("pins a field and remembers what it holds", async () => {
     const { model, remembered } = modelFor();
 
@@ -914,6 +935,7 @@ describe("sticky fields (10.6)", () => {
     });
   });
 
+  // @openspec sticky-fields#unpinned
   it("unpins on a second press", async () => {
     const { model } = modelFor();
 
@@ -1005,6 +1027,7 @@ describe("the landing area (10a.1)", () => {
     expect(model.draft.scratch).toBe("");
   });
 
+  // @openspec landing-area#edited
   it("takes what is typed into it", () => {
     const { model } = modelFor();
 
@@ -1026,6 +1049,7 @@ describe("the landing area (10a.1)", () => {
     expect(model.draft.scratch).toBe("Paris is the capital of France.");
   });
 
+  // @openspec landing-area#edited
   it("is persisted like any other edit (7.1)", async () => {
     const { model, drafts } = modelFor(BASIC_DRAFT, undefined, {
       debounceMs: 0,

@@ -25,6 +25,7 @@ function draftOn(noteType = BASIC): CardDraft {
 }
 
 describe("applySourceFields", () => {
+  // @openspec capture#no-field-named
   it("writes nothing when no field is mapped", () => {
     const draft = draftOn();
 
@@ -34,6 +35,7 @@ describe("applySourceFields", () => {
   });
 
   // Test 9 of the M8 plan.
+  // @openspec capture#address-and-title
   it("puts the source URL in the configured field", () => {
     const mapped = applySourceFields(
       draftOn(),
@@ -46,6 +48,7 @@ describe("applySourceFields", () => {
     expect(mapped.fields.Back).toBe("https://example.test/a?b=1&amp;c=2");
   });
 
+  // @openspec capture#markup-in-a-title
   it("escapes a title that would otherwise be markup", () => {
     const draft = draftOn();
     const mapped = applySourceFields(
@@ -57,6 +60,7 @@ describe("applySourceFields", () => {
     expect(mapped.fields.Back).toBe("a &lt;b&gt;bold&lt;/b&gt; page");
   });
 
+  // @openspec capture#address-and-title
   it("puts the source title in the configured field", () => {
     const mapped = applySourceFields(
       draftOn(),
@@ -67,6 +71,7 @@ describe("applySourceFields", () => {
     expect(mapped.fields.Back).toBe(SOURCE.title);
   });
 
+  // @openspec capture#as-a-link
   it("writes the URL as a link when that is the chosen style", () => {
     const mapped = applySourceFields(
       draftOn(),
@@ -108,6 +113,7 @@ describe("applySourceFields", () => {
 
   // A note type is edited in Anki, or the user picks a different one: the
   // mapping names a field that is not there, and that is not an error.
+  // @openspec capture#field-not-in-the-note-type
   it("skips a mapped field the note type does not have", () => {
     const draft = draftOn(CLOZE);
 
@@ -121,6 +127,7 @@ describe("applySourceFields", () => {
     expect(mapped.fields).not.toHaveProperty("Back");
   });
 
+  // @openspec capture#field-in-use
   it("never overwrites a field the user has already filled", () => {
     const draft = draftOn();
     const typed = { ...draft, fields: { ...draft.fields, Back: "my answer" } };

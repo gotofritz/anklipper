@@ -49,6 +49,7 @@ describe("origin", () => {
 
   // Firefox mints the uuid at install time, so the helper has to read it
   // every time rather than capture it once.
+  // @openspec privacy#origin
   it("follows the installation it is running in, rather than a baked-in value", () => {
     const before = createOrigin().extensionOrigin();
     vi.spyOn(browser.runtime, "getURL").mockReturnValue(

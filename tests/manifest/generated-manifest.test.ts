@@ -42,6 +42,7 @@ beforeAll(async () => {
 }, 120_000);
 
 describe("generated manifest", () => {
+  // @openspec privacy#firefox
   it("ships exactly the MVP permission set on Firefox", () => {
     expect(built.firefox?.permissions).toEqual([
       "activeTab",
@@ -51,6 +52,7 @@ describe("generated manifest", () => {
     ]);
   });
 
+  // @openspec privacy#chrome
   it("ships the MVP permission set plus Chrome's own sidebar permission", () => {
     expect(built.chrome?.permissions?.slice().sort()).toEqual([
       "activeTab",
@@ -61,6 +63,7 @@ describe("generated manifest", () => {
     ]);
   });
 
+  // @openspec privacy#hosts-in-the-manifest
   it.each(["firefox", "chrome"])(
     "asks %s for loopback AnkiConnect and no other host",
     (browser) => {
@@ -74,6 +77,7 @@ describe("generated manifest", () => {
   // port are; a port the manifest does not name is one the browser will not
   // let the extension reach. Optional, so nothing is granted at install, and
   // loopback-only, so no setting can point this extension off the machine.
+  // @openspec privacy#hosts-in-the-manifest
   it.each(["firefox", "chrome"])(
     "offers %s the other loopback ports, and nothing else, as optional",
     (browser) => {
@@ -84,6 +88,7 @@ describe("generated manifest", () => {
     },
   );
 
+  // @openspec privacy#pinned
   it("pins the extension identity on both targets, so the origin survives a reload", () => {
     expect(built.firefox?.browser_specific_settings?.gecko?.id).toBe(
       "anklipper@gotofritz.net",
@@ -150,6 +155,7 @@ describe("generated manifest", () => {
 
   // A declared content script needs match patterns, and those become
   // install-time host permissions the ceiling does not allow.
+  // @openspec capture#not-asked
   it.each(["firefox", "chrome"])(
     "declares no content script in the %s manifest",
     (browser) => {
@@ -157,6 +163,7 @@ describe("generated manifest", () => {
     },
   );
 
+  // @openspec capture#from-the-keyboard
   it.each(["firefox", "chrome"])("declares the %s shortcut", (browser) => {
     expect(Object.keys(built[browser]?.commands ?? {})).toEqual([
       "create-anki-card",

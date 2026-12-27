@@ -62,6 +62,7 @@ describe("1. choosing", () => {
 });
 
 describe("2. filtering, because a real collection has dozens", () => {
+  // @openspec note-types#narrowed
   it("narrows the list to what matches", async () => {
     renderPicker();
 
@@ -72,6 +73,7 @@ describe("2. filtering, because a real collection has dozens", () => {
     expect(options()).toEqual(["Geography", "Geography::Rivers"]);
   });
 
+  // @openspec note-types#narrowed
   it("ignores case", async () => {
     renderPicker({ value: "Spanish::Verbs" });
 
@@ -82,6 +84,7 @@ describe("2. filtering, because a real collection has dozens", () => {
     expect(options()).toEqual(["Spanish::Verbs"]);
   });
 
+  // @openspec note-types#chosen-entry
   it("keeps the chosen value visible even when it does not match", async () => {
     renderPicker();
 
@@ -92,6 +95,7 @@ describe("2. filtering, because a real collection has dozens", () => {
     expect(options()).toContain("Geography");
   });
 
+  // @openspec note-types#no-match
   it("says so when nothing matches", async () => {
     renderPicker();
 

@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import { createOptionsPage } from "./options";
 
 describe("createOptionsPage", () => {
+  // @openspec settings#opened-from-the-sidebar
   it("opens the browser's own options page for this extension", async () => {
     const openOptionsPage = vi.fn(async () => undefined);
 

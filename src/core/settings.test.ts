@@ -15,6 +15,7 @@ describe("reading settings", () => {
     expect(readSettings(undefined)).toEqual(DEFAULT_SETTINGS);
   });
 
+  // @openspec capture#ready-to-add
   it("starts on Anki's own deck and note type, so a capture is addable", () => {
     expect(DEFAULT_SETTINGS.defaultDeck).toBe("Default");
     expect(DEFAULT_SETTINGS.defaultNoteType.name).toBe("Basic");
@@ -37,6 +38,7 @@ describe("reading settings", () => {
   });
 
   // Test 3: 8.2 and 8.3 together — validated on read, degraded per key.
+  // @openspec settings#one-bad-value
   it("falls back to the default for a malformed value and loads the rest", () => {
     const settings = readSettings({
       version: SETTINGS_VERSION,
@@ -97,6 +99,7 @@ describe("reading settings", () => {
   // manifest offers no optional host permission for anything else either, so
   // an endpoint elsewhere could not have worked — it would only have failed
   // in a way nobody could diagnose.
+  // @openspec privacy#stored-address-elsewhere
   it("degrades an endpoint that is not on this machine", () => {
     for (const endpoint of [
       "http://example.test:8765",
@@ -189,6 +192,7 @@ describe("validating what the user is about to save", () => {
     ).toEqual(["endpoint-invalid"]);
   });
 
+  // @openspec settings#another-computer
   it("refuses an endpoint that is not on this machine", () => {
     expect(
       validateSettings({

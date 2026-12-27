@@ -31,6 +31,7 @@ describe("the settings view-model", () => {
     expect(settingsModel.settings.defaultDeck).toBe("Geography");
   });
 
+  // @openspec settings#chosen-from-anki
   it("reads Anki's decks and note types so the form is a choice, not a text box", async () => {
     const settingsModel = model();
     await settingsModel.load();
@@ -86,6 +87,7 @@ describe("the settings view-model", () => {
     expect(settingsModel.noteTypeOptions).toContain("Vocab");
   });
 
+  // @openspec settings#note-type-edited-in-anki
   it("drops a mapping the reconciled note type no longer has a field for", async () => {
     const renamed = createNoteType({
       name: "Basic",
@@ -128,6 +130,7 @@ describe("the settings view-model", () => {
     expect(settingsModel.fieldOptions).toEqual(["", "Front", "Example"]);
   });
 
+  // @openspec settings#note-type-changed
   it("clears a mapping the new note type has no field for", async () => {
     const settingsModel = model();
     await settingsModel.load();
@@ -149,6 +152,7 @@ describe("the settings view-model", () => {
   });
 
   // Test 2 of the M8 plan, through the layer the options page actually uses.
+  // @openspec settings#saved
   it("saves what was edited and reads it back", async () => {
     const settings = createFakeSettingsStore();
     const settingsModel = model({ settings });
@@ -180,6 +184,7 @@ describe("the settings view-model", () => {
     expect(stored.ok && stored.value.endpoint).toBe(DEFAULT_SETTINGS.endpoint);
   });
 
+  // @openspec settings#storage-refuses
   it("reports a write the browser refused", async () => {
     const settings = createFakeSettingsStore();
     const settingsModel = model({ settings });
@@ -192,6 +197,7 @@ describe("the settings view-model", () => {
     expect(settingsModel.saveError?.kind).toBe("write-failed");
   });
 
+  // @openspec settings#reset
   it("goes back to the defaults on reset", async () => {
     const settings = createFakeSettingsStore({ defaultDeck: "Geography" });
     const settingsModel = model({ settings });
@@ -257,6 +263,7 @@ describe("the settings view-model", () => {
  * and the Save press is the user gesture Firefox requires.
  */
 describe("the permission the configured endpoint needs", () => {
+  // @openspec settings#another-port
   it("asks for it when saving, before anything is awaited", async () => {
     const asked: string[] = [];
     const settingsModel = model({

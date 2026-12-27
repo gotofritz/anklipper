@@ -56,12 +56,14 @@ describe("1. pinning", () => {
 
   // The field set belongs to the note type (3.1), so a pin does too: `Front`
   // on Basic and `Front` on Vocab are different fields that share a name.
+  // @openspec sticky-fields#other-note-types
   it("keeps one note type's pins out of another's", () => {
     const pinned = pinField({}, "Basic", "Front", "x");
 
     expect(isFieldSticky(pinned, "Vocab", "Front")).toBe(false);
   });
 
+  // @openspec sticky-fields#empty
   it("holds a pin whose content is empty", () => {
     const pinned = pinField({}, "Basic", "Back", "");
 
@@ -122,6 +124,7 @@ describe("3. carrying to the next card (10.6)", () => {
 
   // The capture is what the user just selected. A pin is a convenience and
   // must never be the thing that overwrites it.
+  // @openspec sticky-fields#field-already-filled
   it("does not overwrite what the capture already filled", () => {
     const sticky = pinField({}, "Basic", "Front", "remembered");
     const next = applySticky(draftOf(BASIC, { Front: "captured" }), sticky);

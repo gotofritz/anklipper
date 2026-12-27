@@ -37,6 +37,7 @@ describe("toAnkiNote", () => {
     });
   });
 
+  // @openspec adding-cards#added-all-the-same
   it("allows the duplicate, because 4.4 makes it a warning rather than a block", () => {
     const draft = draftOf(BASIC, { Front: "a", Back: "b" });
 
@@ -55,6 +56,7 @@ describe("toAnkiNote", () => {
     ]);
   });
 
+  // @openspec landing-area#not-part-of-the-note
   it("sends the note type's own fields and injects nothing else — the source is not a field", () => {
     const draft = draftOf(BASIC, { Front: "a", Back: "b" });
 
@@ -121,6 +123,7 @@ describe("isClozeTemplateMap", () => {
 });
 
 describe("toNoteType", () => {
+  // @openspec cloze#custom-note-type
   it("reports a custom cloze-flavoured note type from its templates, not its name (4.6)", () => {
     const noteType = toNoteType("Lückentext", ["Text", "Extra"], {
       "Card 1": { Front: "{{cloze:Text}}", Back: "{{cloze:Text}}" },

@@ -43,6 +43,7 @@ describe("generateBasicCard", () => {
   // 10.3: capture stays plain text, and a field holds HTML from M10 — so the
   // one thing generation must do is make sure the page's text cannot become
   // the collection's markup.
+  // @openspec field-editing#captured-text
   it("escapes the selection rather than letting it be markup", () => {
     const draft = generateBasicCard(
       { text: "<script>alert(1)</script> & <b>bold</b>" },
@@ -139,6 +140,7 @@ const CAPTURE = {
 };
 
 describe("generateFromCapture", () => {
+  // @openspec capture#ready-to-add
   it("produces a draft that validates (M5, test 8)", () => {
     const draft = generateFromCapture(CAPTURE, DEFAULTS, { now: AT });
 
@@ -146,6 +148,7 @@ describe("generateFromCapture", () => {
     expect(draft.fields.Front).toBe("Paris is the capital of France.");
   });
 
+  // @openspec capture#markup-in-the-selection
   it("keeps the surrounding block, the heading, and the markup as source (5.2)", () => {
     const draft = generateFromCapture(CAPTURE, DEFAULTS, { now: AT });
 
@@ -192,6 +195,7 @@ describe("the source, written into fields", () => {
     expect(draft.fields.Back).toBe(CONTEXT.url);
   });
 
+  // @openspec capture#no-field-named
   it("writes nothing into a field by default", () => {
     const draft = generateBasicCard(SELECTION, CONTEXT, DEFAULTS, { now: AT });
 

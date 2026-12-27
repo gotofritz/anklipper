@@ -62,6 +62,7 @@ describe("takePending", () => {
   // The waiting capture is the only copy there is: destroying the draft slot
   // before knowing what goes into it would lose whichever of the two the read
   // was about.
+  // @openspec drafts#waiting-capture-not-readable
   it("destroys nothing when the waiting slot cannot be read", async () => {
     const drafts = createFakeDraftStore(IN_FLIGHT);
     const pending = createFakeDraftStore(WAITING);
@@ -83,6 +84,7 @@ describe("takePending", () => {
 
   // Clearing it anyway would leave the same card in both slots, and the panel
   // would go on asking about a capture it had already opened.
+  // @openspec drafts#waiting-capture-not-readable
   it("keeps the waiting capture when it could not be promoted", async () => {
     const pending = createFakeDraftStore(WAITING);
     const refusing: DraftStore = {
@@ -99,6 +101,7 @@ describe("takePending", () => {
 });
 
 describe("dismissPending", () => {
+  // @openspec drafts#keep-the-open-card
   it("drops the waiting capture and leaves the draft alone", async () => {
     const drafts = createFakeDraftStore(IN_FLIGHT);
     const pending = createFakeDraftStore(WAITING);

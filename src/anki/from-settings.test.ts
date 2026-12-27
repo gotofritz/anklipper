@@ -97,6 +97,7 @@ describe("createSettingsAnkiClient", () => {
     expect(body.key).toBe("s3cret");
   });
 
+  // @openspec anki-connection#no-key
   it("sends no key at all when none is configured", async () => {
     const fetch = replying({ result: 6, error: null });
     const client = createSettingsAnkiClient({
@@ -129,6 +130,7 @@ describe("createSettingsAnkiClient", () => {
     expect(fetch.mock.calls[0]?.[0]).toBe("http://127.0.0.1:9999");
   });
 
+  // @openspec anki-connection#changed-while-open
   it("re-reads the settings on every call, so a change needs no reload", async () => {
     const fetch = replying({ result: 6, error: null });
     let endpoint = "http://127.0.0.1:8765";

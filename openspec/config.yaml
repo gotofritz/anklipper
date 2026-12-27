@@ -1,0 +1,10 @@
+schema: spec-driven
+skillsScope: project
+
+context: |
+  The architecture and the rules that are easy to break are in the Architecture section
+  of AGENTS.md, and the reasons for them in docs/design.md; designs must respect them or
+  change them explicitly.
+  One user, on their own computer. Firefox first; Chrome is kept building.
+  Selected text never leaves the computer unless the user turned on a feature that says so.
+  A new permission is justified in the proposal.

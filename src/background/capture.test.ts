@@ -72,6 +72,7 @@ function deps(
 }
 
 describe("captureFromGesture", () => {
+  // @openspec capture#from-the-menu
   it("turns a selection into a saved draft", async () => {
     const withDeps = deps();
 
@@ -110,6 +111,7 @@ describe("captureFromGesture", () => {
     return pending;
   });
 
+  // @openspec capture#tab-opened-before-anklipper
   it("injects the content script and retries when the tab has none", async () => {
     const transport = createFakeRuntimeMessaging();
     const inject = vi.fn(async () => {
@@ -133,6 +135,7 @@ describe("captureFromGesture", () => {
 
   // Test 7: no content script is the typed failure, not a crash — and the
   // event's own text still makes a card (5.4).
+  // @openspec capture#no-access-to-the-page
   it("degrades to the trigger's own text when no content script can run", async () => {
     const inject = vi.fn(async () => ({
       ok: false as const,
@@ -162,6 +165,7 @@ describe("captureFromGesture", () => {
     ).toEqual(["no-content-script"]);
   });
 
+  // @openspec capture#nothing-at-all
   it("fails loudly when nothing at all could be captured", async () => {
     const result = await captureFromGesture(
       { tabId: 7 },
@@ -225,6 +229,7 @@ describe("captureFromGesture", () => {
     expect(result.ok === false && result.error.kind).toBe("not-saved");
   });
 
+  // @openspec capture#sidebar-refuses
   it("reports a sidebar that refused to open, with the draft it still made", async () => {
     const sidebar = {
       open: vi.fn(async () => ({
@@ -297,6 +302,7 @@ describe("describeCapture", () => {
 
   // Privacy: a report is for a console and an issue, so page content must not
   // be reachable from it at all — not the draft, not the selection.
+  // @openspec privacy#report
   it("carries no page content", async () => {
     const result = await captureFromGesture({ tabId: 7 }, deps());
 
@@ -308,6 +314,7 @@ describe("describeCapture", () => {
 // what `sidebarAction.open()` does then is not this extension's to rely on.
 // The capture must not be hostage to that promise.
 describe("a sidebar that does not finish opening", () => {
+  // @openspec capture#sidebar-does-not-answer
   it("still stores the draft", async () => {
     const withDeps = deps({
       sidebar: { open: () => new Promise(() => {}) },
@@ -323,6 +330,7 @@ describe("a sidebar that does not finish opening", () => {
     expect(stored.ok && stored.value).toBeDefined();
   });
 
+  // @openspec capture#sidebar-does-not-answer
   it("reports it as timed out rather than hanging", async () => {
     const result = await captureFromGesture(
       { tabId: 7 },
@@ -399,6 +407,7 @@ describe("a capture while a draft is already in flight", () => {
     generation: { name: "basic", version: 1 },
   });
 
+  // @openspec drafts#asked
   it("parks the new draft behind the one in flight", async () => {
     const withDeps = deps({ drafts: createFakeDraftStore(IN_FLIGHT) });
 
@@ -428,6 +437,7 @@ describe("a capture while a draft is already in flight", () => {
   });
 
   // Nothing edits what is waiting, so there is nothing in it to lose.
+  // @openspec drafts#a-third-capture
   it("replaces whatever was already waiting", async () => {
     const withDeps = deps({
       drafts: createFakeDraftStore(IN_FLIGHT),
@@ -445,6 +455,7 @@ describe("a capture while a draft is already in flight", () => {
 
   // A value the store cannot read is not a card anyone is editing, so there
   // is nothing to protect and prompting about it would be nonsense.
+  // @openspec drafts#unreadable-card
   it("takes the draft slot when what is stored cannot be read", async () => {
     const saved: CardDraft[] = [];
     const unreadable: DraftStore = {
@@ -496,6 +507,7 @@ describe("a capture while a draft is already in flight", () => {
 // user configured, and from the deck they last added to.
 describe("a capture and the user's settings", () => {
   // Test 7 of the M8 plan, end to end through a gesture.
+  // @openspec capture#from-the-settings
   it("starts a new draft on the configured deck, note type, and tags", async () => {
     const settings = createFakeSettingsStore({
       defaultDeck: "Spanish::Verbs",
@@ -520,6 +532,7 @@ describe("a capture and the user's settings", () => {
   });
 
   // Test 8's second half: the remembered deck reaches an actual capture.
+  // @openspec capture#last-deck
   it("starts on the deck the last card went into", async () => {
     const result = await captureFromGesture(
       { tabId: 7 },
@@ -561,6 +574,7 @@ describe("a capture and the user's settings", () => {
 
   // 8.2, asserted rather than assumed: corrupt stored data cannot stop a
   // capture, which is the first thing the extension does for a user.
+  // @openspec capture#settings-cannot-be-read
   it("still captures when the settings cannot be read at all", async () => {
     const settings = createFakeSettingsStore();
     settings.failWith({ kind: "read-failed", message: "storage unavailable" });

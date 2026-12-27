@@ -49,6 +49,7 @@ beforeEach(() => {
 
 describe("extractCapture", () => {
   // Test 1.
+  // @openspec capture#text-and-surroundings
   it("takes the selected text and the paragraph around it", () => {
     document.body.innerHTML = `
       <p id="one">France is a country in Europe. Paris is its capital.</p>
@@ -65,6 +66,7 @@ describe("extractCapture", () => {
   });
 
   // Test 2.
+  // @openspec capture#text-and-surroundings
   it("finds the nearest preceding heading across intervening elements", () => {
     document.body.innerHTML = `
       <h1>Europe</h1>
@@ -77,6 +79,7 @@ describe("extractCapture", () => {
     expect(extract().heading).toBe("France");
   });
 
+  // @openspec capture#no-heading
   it("reports no heading rather than inventing one", () => {
     document.body.innerHTML = `<p id="target">Paris is its capital.</p>`;
     selectContentsOf(document.querySelector("#target")!);
@@ -85,6 +88,7 @@ describe("extractCapture", () => {
   });
 
   // Test 3.
+  // @openspec capture#several-blocks
   it("uses the common ancestor when the selection spans several blocks", () => {
     document.body.innerHTML = `
       <section id="wrap">
@@ -117,6 +121,7 @@ describe("extractCapture", () => {
   });
 
   // Test 4.
+  // @openspec capture#long-selection
   it("truncates a selection over the cap and flags the truncation", () => {
     const long = "z".repeat(SELECTION_CAP + 500);
     document.body.innerHTML = `<p id="target">${long}</p>`;
@@ -128,6 +133,7 @@ describe("extractCapture", () => {
     expect(kinds(capture.warnings)).toContain("selection-truncated");
   });
 
+  // @openspec capture#long-surroundings
   it("truncates surrounding context over its own, smaller cap", () => {
     const long = "w".repeat(CONTEXT_CAP + 200);
     document.body.innerHTML = `<p id="target">Lead. ${long}</p>`;
@@ -142,6 +148,7 @@ describe("extractCapture", () => {
   });
 
   // Test 5.
+  // @openspec capture#markup-in-the-selection
   it("flattens markup to text, keeps line breaks, and retains the HTML (5.2)", () => {
     document.body.innerHTML = `
       <div id="target"><p>First line.</p><p>Second <b>line</b>.<br />Third line.</p></div>`;
@@ -163,6 +170,7 @@ describe("extractCapture", () => {
   });
 
   // Test 6.
+  // @openspec capture#hidden-from-extensions
   it("reports the shadow-DOM blind spot rather than returning empty text", () => {
     document.body.innerHTML = `<div id="host"></div>`;
     const host = document.querySelector("#host")!;
@@ -179,6 +187,7 @@ describe("extractCapture", () => {
     expect(kinds(capture.warnings)).toContain("shadow-dom");
   });
 
+  // @openspec capture#hidden-from-extensions
   it("reports the cross-origin frame blind spot", () => {
     document.body.innerHTML = `<iframe id="frame"></iframe><p id="empty"></p>`;
     const frame = document.querySelector("#frame")!;
@@ -192,6 +201,7 @@ describe("extractCapture", () => {
     expect(kinds(extract().warnings)).toContain("cross-origin-frame");
   });
 
+  // @openspec capture#text-and-surroundings
   it("records the page's own title and url", () => {
     document.title = "France — Example";
     document.body.innerHTML = `<p id="target">Paris.</p>`;

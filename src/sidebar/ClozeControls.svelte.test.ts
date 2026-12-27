@@ -22,6 +22,7 @@ describe("the cloze controls", () => {
   });
 
   // The point of the list: the markup is readable without counting braces.
+  // @openspec cloze#listed
   it("lists each deletion under its ordinal", () => {
     renderControls(parseCloze("{{c1::Paris}} is in {{c2::France}}"), 3);
 
@@ -33,6 +34,7 @@ describe("the cloze controls", () => {
   });
 
   // 3.9: two spans under one ordinal are one deletion with two blanks.
+  // @openspec cloze#listed
   it("shows spans sharing an ordinal as one entry", () => {
     renderControls(parseCloze("{{c1::Paris}} and {{c1::Lyon}}"), 2);
 

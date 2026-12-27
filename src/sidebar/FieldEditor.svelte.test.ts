@@ -56,6 +56,7 @@ describe("1. showing a field", () => {
 });
 
 describe("2. the HTML source toggle (10.4)", () => {
+  // @openspec field-editing#shown
   it("shows the markup as text when asked", async () => {
     renderField();
 
@@ -69,6 +70,7 @@ describe("2. the HTML source toggle (10.4)", () => {
     ).not.toBeInTheDocument();
   });
 
+  // @openspec field-editing#edited
   it("applies what was edited in source, and goes back", async () => {
     const { onInput } = renderField();
 
@@ -81,6 +83,7 @@ describe("2. the HTML source toggle (10.4)", () => {
     expect(onInput).toHaveBeenCalledWith("<i>Lyon</i>");
   });
 
+  // @openspec field-editing#shown
   it("says which state it is in", async () => {
     renderField();
     const toggle = screen.getByRole("button", { name: /html/i });
@@ -92,6 +95,7 @@ describe("2. the HTML source toggle (10.4)", () => {
 });
 
 describe("3. the sticky pin (10.6)", () => {
+  // @openspec sticky-fields#pinned
   it("says whether the field is pinned", () => {
     renderField({ sticky: true });
 
@@ -111,6 +115,7 @@ describe("3. the sticky pin (10.6)", () => {
 });
 
 describe("4. a duplicate first field (10.8)", () => {
+  // @openspec adding-cards#marked
   it("marks the field itself rather than raising a banner", () => {
     renderField({ duplicate: true });
 
@@ -143,6 +148,7 @@ describe("5. what is wrong with the field", () => {
 });
 
 describe("6. pasting (10.5)", () => {
+  // @openspec field-editing#rich-content
   it("strips what the allowlist does not carry, and keeps what it does", async () => {
     const { onInput } = renderField({ value: "" });
 
@@ -158,6 +164,7 @@ describe("6. pasting (10.5)", () => {
     expect(onInput).toHaveBeenCalledWith("<b>bold</b>plain");
   });
 
+  // @openspec field-editing#plain-text
   it("escapes plain text when that is all the clipboard has", async () => {
     const { onInput } = renderField({ value: "" });
 
@@ -207,6 +214,7 @@ describe("8. when the value comes back changed", () => {
   // `<br>`, so rewriting the markup is on the ordinary typing path — and a
   // rewrite that dropped the caret would send the cursor to the top of the
   // field on every new line.
+  // @openspec field-editing#field-rewritten
   it("keeps the caret where it was", async () => {
     const { rerender } = renderField({ value: "one" });
     const node = richField();

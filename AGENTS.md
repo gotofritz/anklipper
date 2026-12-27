@@ -52,34 +52,35 @@ Easy to break, and not obvious from any one file:
   turns on a feature that says what leaves the browser. Page content, cards and
   the `apiKey` are never logged.
 
-`docs/initial-context.md` has the design of each part, and is long. Find the
-section with `grep -n '^#' docs/initial-context.md`, and read only what your
-change touches. Update it, and this section, before merging a change to the
-architecture, boundaries, messaging, card model, AnkiConnect or permissions.
+`docs/design.md` has the reasons, and the decisions to keep. Read the section
+your change touches, and update it, and the section above, before merging a change
+to the architecture, boundaries, messaging, card model, AnkiConnect or
+permissions. Behaviour goes in the specs, not there.
 
-## Plans
+## Specs
 
-- `docs/plans/00-plan.md` is the index: the milestones, and the pinned
-  decisions. Do not open a pinned decision again without saying so, and
-  recording it there.
-- The other files in `docs/plans/` are the milestones from before OpenSpec that
-  are not built yet. Read only the one you work on, and revise it against what
-  was built since. A new change goes through OpenSpec.
-- A finished plan moves to `docs/archive/` in the same PR, under the same name,
-  with an "As built" section at the top. Its number is what links a changelog
-  entry to it.
+What Anklipper does is in `openspec/specs/<area>/spec.md`: read only the areas you
+change. A test names the scenario it covers in a comment above it:
+
+```ts
+// @openspec drafts#reopened
+it("restores the draft, including what was typed into it", async () => {
+```
+
+- The reference is `<area>#<scenario>`, in lower case, every run of other
+  characters one hyphen. Use `<area>#<requirement>#<scenario>` when two
+  requirements of an area share a scenario name.
+- `make scenarios` (part of `make test`) fails on a scenario with no test, and on
+  a reference to no scenario.
+- It does not check `openspec/changes/`: add the references in the PR that
+  archives the change.
+- `docs/archive/` holds the plans from before OpenSpec. History only.
 
 ## Releases
 
 Pull requests are squash-merged, so the title is the only commit that reaches
 `main`. release-please reads it for the version and for `CHANGELOG.md`, which
 nobody edits by hand.
-
-- A milestone's PR is titled `feat(mN): <what shipped>`, where `m3` stands for
-  `docs/archive/03-*.md`, and its description opens with an absolute link to
-  that plan.
-- There is no `milestone` commit type.
-
 `docs/developer-guide.md` has the rest, under its release sections.
 
 ## Only here

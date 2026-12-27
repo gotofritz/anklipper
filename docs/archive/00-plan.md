@@ -1,5 +1,10 @@
 # Anklipper — Top-Level Plan
 
+> **History.** Anklipper moved to OpenSpec in December 2026. The decisions that
+> still hold are in `docs/design.md`. M9 is now `openspec/changes/add-connection-diagnostics`,
+> M11 is `openspec/changes/add-images`, and M12 is issue #40. Their files
+> are in git's history.
+
 Turn text selected on a web page into an Anki card, via AnkiConnect.
 
 **Target flow:** select text → *Create Anki Card* → preview → edit → add →

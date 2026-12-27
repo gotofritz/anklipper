@@ -95,6 +95,7 @@ describe("createStoredSettings", () => {
   });
 
   // 8.2: a settings bug must not brick the extension.
+  // @openspec settings#all-unreadable
   it("loads the defaults rather than failing when the payload is nonsense", async () => {
     const storage = fakeStorage({ [SETTINGS_KEY]: "wiped by something else" });
 
@@ -104,6 +105,7 @@ describe("createStoredSettings", () => {
   });
 
   // Test 4.
+  // @openspec settings#unknown-setting
   it("preserves a key it does not own, because a newer version may", async () => {
     const storage = fakeStorage({
       [SETTINGS_KEY]: { version: SETTINGS_VERSION, futureThing: "keep me" },
@@ -119,6 +121,7 @@ describe("createStoredSettings", () => {
   });
 
   // Test 5, through the adapter: the migration runs on read.
+  // @openspec settings#older
   it("migrates an unversioned payload on read and leaves it readable", async () => {
     const storage = fakeStorage({
       [SETTINGS_KEY]: { defaultDeck: "Spanish" },
@@ -166,6 +169,7 @@ describe("createStoredSettings", () => {
 
   // 8.5. Resetting the settings is not a reason to forget the deck the last
   // card went into, which is why the two live under different keys.
+  // @openspec settings#remembered-things-stay
   it("leaves what is merely remembered alone on reset", async () => {
     const storage = fakeStorage({
       [REMEMBERED_KEY]: { lastDeck: "Geography" },
@@ -178,6 +182,7 @@ describe("createStoredSettings", () => {
 
   // A reset is this version's settings going back to their defaults, not a
   // licence to throw away a key a newer version owns.
+  // @openspec settings#unknown-setting
   it("still preserves a key it does not own across a reset", async () => {
     const storage = fakeStorage({
       [SETTINGS_KEY]: { version: SETTINGS_VERSION, futureThing: "keep me" },

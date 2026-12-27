@@ -32,7 +32,7 @@ export default defineConfig({
   zip: {
     // AMO needs sources it can rebuild from; it does not need the plans or
     // the vendored agent tooling.
-    excludeSources: ["docs/**", ".claude/**"],
+    excludeSources: ["docs/**", "openspec/**", ".claude/**"],
   },
   webExt: {
     firefoxProfile: FIREFOX_PROFILE,

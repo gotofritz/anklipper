@@ -122,6 +122,7 @@ describe("background", () => {
 
   // The menu entry is shown only on a selection: the extension has nothing to
   // offer on a page the user has not selected anything on.
+  // @openspec capture#from-the-menu
   it("registers one menu entry, on selections only", async () => {
     const { deps, menus } = harness();
 
@@ -136,6 +137,7 @@ describe("background", () => {
     });
   });
 
+  // @openspec capture#from-the-menu
   it("captures when its own menu entry is clicked", async () => {
     const { deps, clicks } = harness();
     startBackground(deps);
@@ -179,6 +181,7 @@ describe("background", () => {
     expect(deps.sidebar.open).not.toHaveBeenCalled();
   });
 
+  // @openspec capture#from-the-keyboard
   it("captures on the keyboard shortcut too", async () => {
     const { deps, commands } = harness();
     startBackground(deps);

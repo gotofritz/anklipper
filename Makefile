@@ -10,7 +10,7 @@ BROWSER ?= firefox
 include mk/common.mk
 include mk/typescript.mk
 
-.PHONY: build dev preview sign
+.PHONY: build dev preview scenarios sign
 
 # adds to the shared qa
 qa: build
@@ -24,6 +24,9 @@ dev: $(INSTALLED) ## Run in a browser, reloading on change (BROWSER=firefox or c
 
 preview: $(INSTALLED) ## Show each state of the sidebar in a plain page, without a browser extension
 	pnpm preview
+
+scenarios: $(INSTALLED) ## Check the specs, and that each scenario has a test (part of test)
+	pnpm test tests/specs
 
 sign: $(INSTALLED) ## Build for Firefox and sign it with Mozilla (see Releases in docs/developer-guide.md)
 	pnpm run sign

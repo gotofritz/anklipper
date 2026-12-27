@@ -160,6 +160,7 @@ describe("1. what the editor shows", () => {
   });
 
   // 5.4: a card silently missing its context is worse than one that says so.
+  // @openspec capture#warnings-are-shown
   it("names what the capture could not read", () => {
     renderEditor(
       draftOf(BASIC, { Front: "x" }, [
@@ -196,6 +197,7 @@ describe("2. editing a field", () => {
 });
 
 describe("3 and 4. changing the note type", () => {
+  // @openspec note-types#shared-names
   it("re-renders the field set and keeps content the names share", async () => {
     renderEditor();
     await screen.findByRole("option", { name: "Vocab" });
@@ -213,6 +215,7 @@ describe("3 and 4. changing the note type", () => {
   });
 
   // 3.2: content the switch could not carry is stashed, never dropped.
+  // @openspec note-types#changed-back
   it("restores stashed content when the user switches back", async () => {
     renderEditor();
     await screen.findByRole("option", { name: "Vocab" });
@@ -230,6 +233,7 @@ describe("3 and 4. changing the note type", () => {
 });
 
 describe("5 and 6. adding the card", () => {
+  // @openspec adding-cards#field-empty
   it("names the field that is wrong and sends nothing", async () => {
     const client = anki();
     renderEditor(draftOf(BASIC, { Front: "" }), client);
@@ -240,6 +244,7 @@ describe("5 and 6. adding the card", () => {
     expect(added(client)).toEqual([]);
   });
 
+  // @openspec adding-cards#sending#added
   it("sends a valid draft once, and says it landed", async () => {
     const client = anki();
     renderEditor(BASIC_DRAFT, client);
@@ -251,6 +256,7 @@ describe("5 and 6. adding the card", () => {
     expect(await screen.findByText(/added to anki/i)).toBeInTheDocument();
   });
 
+  // @openspec adding-cards#pressed-twice
   it("will not add the same card twice on a second press", async () => {
     const client = anki();
     renderEditor(BASIC_DRAFT, client);
@@ -263,6 +269,7 @@ describe("5 and 6. adding the card", () => {
     expect(added(client)).toHaveLength(1);
   });
 
+  // @openspec drafts#discard
   it("discards without sending anything", async () => {
     const client = anki();
     const { onCancel } = renderEditor(BASIC_DRAFT, client);
@@ -276,6 +283,7 @@ describe("5 and 6. adding the card", () => {
   // Discarding throws the card away, and the panel has no undo. A stray key
   // is not the way to ask for that, in the milestone whose whole subject is
   // not losing the user's work.
+  // @openspec drafts#escape
   it("does not discard on a stray Escape", async () => {
     const { onCancel } = renderEditor();
 
@@ -286,6 +294,7 @@ describe("5 and 6. adding the card", () => {
 });
 
 describe("7. a port that refuses", () => {
+  // @openspec adding-cards#anki-closed
   it("renders the cause and the next action, and leaves the draft editable", async () => {
     const client = anki();
     renderEditor(BASIC_DRAFT, client);
@@ -329,6 +338,7 @@ describe("7a. a host permission that was never granted", () => {
     message: "no host permission for http://127.0.0.1:8765",
   };
 
+  // @openspec anki-connection#not-granted
   it("offers to ask for it rather than a retry that cannot work", async () => {
     const client = anki();
     renderEditor(BASIC_DRAFT, client, { grantAccess: async () => true });
@@ -343,6 +353,7 @@ describe("7a. a host permission that was never granted", () => {
     expect(screen.queryByRole("button", { name: /try again/i })).toBeNull();
   });
 
+  // @openspec anki-connection#granted
   it("adds the card once the browser has granted it", async () => {
     const client = anki();
     const grantAccess = vi.fn(async () => {
@@ -363,6 +374,7 @@ describe("7a. a host permission that was never granted", () => {
     await vi.waitFor(() => expect(added(client)).toHaveLength(1));
   });
 
+  // @openspec anki-connection#declined
   it("still offers the ask when the browser was declined", async () => {
     const client = anki();
     renderEditor(BASIC_DRAFT, client, { grantAccess: async () => false });
@@ -408,6 +420,7 @@ describe("7a. a host permission that was never granted", () => {
     ).toBeNull();
   });
 
+  // @openspec anki-connection#other-causes
   it("leaves every other cause on the retry", async () => {
     const client = anki();
     renderEditor(BASIC_DRAFT, client, { grantAccess: async () => true });
@@ -426,6 +439,7 @@ describe("7a. a host permission that was never granted", () => {
 });
 
 describe("8. the deck and note-type lists", () => {
+  // @openspec note-types#waiting-for-anki
   it("says it is still asking Anki", () => {
     renderEditor(BASIC_DRAFT, pendingClient());
 
@@ -433,6 +447,7 @@ describe("8. the deck and note-type lists", () => {
     expect(screen.getByText(/loading note types/i)).toBeInTheDocument();
   });
 
+  // @openspec note-types#lists
   it("offers what Anki reported once it has answered", async () => {
     renderEditor();
 
@@ -442,6 +457,7 @@ describe("8. the deck and note-type lists", () => {
     expect(screen.queryByText(/loading decks/i)).not.toBeInTheDocument();
   });
 
+  // @openspec note-types#lists-not-available
   it("says why the lists are missing, and offers to try again", async () => {
     const client = anki();
     client.failWith({
@@ -461,6 +477,7 @@ describe("8. the deck and note-type lists", () => {
 describe("9. duplicates", () => {
   // 4.4: a warning, never a block. The user may want the near-duplicate.
   // 10.8: shown the way Anki shows it — on the first field, not as a banner.
+  // @openspec adding-cards#marked
   it("marks the first field without stopping the add", async () => {
     const client = anki({ duplicates: ["Capital of France?"] });
     renderEditor(BASIC_DRAFT, client);
@@ -479,6 +496,7 @@ describe("9. duplicates", () => {
 });
 
 describe("10. reachable and labelled", () => {
+  // @openspec field-editing#editor
   it("gives every control an accessible name and leaves it in the tab order", async () => {
     const { container } = renderEditor(CLOZE_DRAFT);
     await screen.findByRole("option", { name: "Default" });
@@ -506,6 +524,7 @@ describe("11 to 15. cloze deletions", () => {
     );
   }
 
+  // @openspec cloze#next-number
   it("wraps the selection, and gives the next range the next ordinal", async () => {
     renderEditor(CLOZE_DRAFT);
 
@@ -519,6 +538,7 @@ describe("11 to 15. cloze deletions", () => {
   });
 
   // 10.2: the formatting stays inside the deletion, as Anki writes it.
+  // @openspec cloze#formatted-text
   it("keeps a bolded selection bold when it is marked", async () => {
     renderEditor(CLOZE_DRAFT);
 
@@ -540,6 +560,7 @@ describe("11 to 15. cloze deletions", () => {
   });
 
   // 3.9: one deletion, two blanks.
+  // @openspec cloze#same-number
   it("groups a second span under an ordinal the user picked", async () => {
     renderEditor(CLOZE_DRAFT);
 
@@ -560,6 +581,7 @@ describe("11 to 15. cloze deletions", () => {
     ).toHaveLength(1);
   });
 
+  // @openspec cloze#removed
   it("unwraps a deletion and drops it from the list", async () => {
     renderEditor(CLOZE_DRAFT);
 
@@ -573,6 +595,7 @@ describe("11 to 15. cloze deletions", () => {
     ).not.toBeInTheDocument();
   });
 
+  // @openspec cloze#nothing-hidden
   it("will not add a cloze card with nothing hidden, and says so", async () => {
     const client = anki();
     renderEditor(CLOZE_DRAFT, client);
@@ -594,6 +617,7 @@ describe("11 to 15. cloze deletions", () => {
   });
 
   // 3.10: an overlap is refused rather than reinterpreted.
+  // @openspec cloze#overlap
   it("refuses an overlapping selection and leaves the field alone", async () => {
     renderEditor(CLOZE_DRAFT);
 
@@ -608,6 +632,7 @@ describe("11 to 15. cloze deletions", () => {
     expect(screen.getByText(/overlaps c1/i)).toBeInTheDocument();
   });
 
+  // @openspec cloze#nothing-selected
   it("asks for a selection when there is none", async () => {
     renderEditor(CLOZE_DRAFT);
 
@@ -621,6 +646,7 @@ describe("11 to 15. cloze deletions", () => {
 
 describe("16. cloze controls belong to cloze note types", () => {
   // 6.7: read off the descriptor's kind, never matched on the name.
+  // @openspec cloze#other-note-types
   it("are absent for a standard note type", () => {
     renderEditor(BASIC_DRAFT);
 
@@ -629,6 +655,7 @@ describe("16. cloze controls belong to cloze note types", () => {
     ).not.toBeInTheDocument();
   });
 
+  // @openspec cloze#cloze-note-type
   it("are present for a cloze-flavoured one", () => {
     renderEditor(CLOZE_DRAFT);
 
@@ -637,6 +664,7 @@ describe("16. cloze controls belong to cloze note types", () => {
     ).toBeInTheDocument();
   });
 
+  // @openspec cloze#cloze-note-type
   it("appear when the note type is switched to a cloze one", async () => {
     renderEditor();
     await screen.findByRole("option", { name: "Cloze" });
@@ -652,6 +680,7 @@ describe("16. cloze controls belong to cloze note types", () => {
 });
 
 describe("17. the keyboard, matched to Anki's (10.7)", () => {
+  // @openspec field-editing#shortcut
   it("marks the selection from the keyboard shortcut", async () => {
     renderEditor(CLOZE_DRAFT);
 
@@ -680,6 +709,7 @@ describe("17. the keyboard, matched to Anki's (10.7)", () => {
     expect(fieldOf("Front").innerHTML).toBe(expected);
   });
 
+  // @openspec field-editing#shortcut
   it("shows the source of the field with the caret in it", async () => {
     renderEditor();
 
@@ -697,6 +727,7 @@ describe("17. the keyboard, matched to Anki's (10.7)", () => {
 
   // Anki clears formatting with Ctrl+R, which the browser spends on reload.
   // The button is the way to reach it; the chord is left alone.
+  // @openspec field-editing#reload
   it("does not claim Ctrl+R", async () => {
     renderEditor();
 
@@ -729,6 +760,7 @@ describe("18. the draft survives the sidebar", () => {
     expect(stored.ok && stored.value?.fields["Back"]).toBe("Paris");
   });
 
+  // @openspec drafts#not-stored
   it("says so when it could not be stored", async () => {
     const drafts = createFakeDraftStore(BASIC_DRAFT);
     drafts.failWith({ kind: "write-failed", message: "quota exceeded" });
@@ -742,6 +774,7 @@ describe("18. the draft survives the sidebar", () => {
 });
 
 describe("19. retrying a failed add", () => {
+  // @openspec adding-cards#try-again
   it("offers a retry that sends the same card, with nothing re-entered", async () => {
     const client = anki();
     renderEditor(BASIC_DRAFT, client);
@@ -759,6 +792,7 @@ describe("19. retrying a failed add", () => {
     expect(added(client)[0]?.fields["Back"]).toBe("Paris");
   });
 
+  // @openspec adding-cards#anki-closed
   it("keeps the fields as they were while the add is failing", async () => {
     const client = anki();
     renderEditor(BASIC_DRAFT, client);
@@ -774,6 +808,7 @@ describe("19. retrying a failed add", () => {
 });
 
 describe("20. converting a captured card to cloze", () => {
+  // @openspec cloze#converted
   it("turns the selection into the cloze field", async () => {
     renderEditor();
     await screen.findByRole("option", { name: "Default" });
@@ -790,6 +825,7 @@ describe("20. converting a captured card to cloze", () => {
     ).toBeInTheDocument();
   });
 
+  // @openspec cloze#not-offered
   it("is not offered for a card that is already cloze", async () => {
     renderEditor(CLOZE_DRAFT);
     await screen.findByRole("option", { name: "Default" });
@@ -799,6 +835,7 @@ describe("20. converting a captured card to cloze", () => {
     ).toBeNull();
   });
 
+  // @openspec cloze#not-offered
   it("is not offered when Anki has named no cloze note type", async () => {
     renderEditor(
       BASIC_DRAFT,
@@ -842,12 +879,14 @@ describe("22. the landing area (10a.1)", () => {
     });
   }
 
+  // @openspec landing-area#shown
   it("shows the captured text", () => {
     renderEditor();
 
     expect(landing()).toHaveValue("Paris is the capital of France.");
   });
 
+  // @openspec landing-area#the-captured-text-stays#note-type-changed
   it("keeps it when the note type change empties every field", async () => {
     renderEditor();
 
@@ -857,6 +896,7 @@ describe("22. the landing area (10a.1)", () => {
     expect(landing()).toHaveValue("Paris is the capital of France.");
   });
 
+  // @openspec note-types#content-put-away
   it("says the old note type's content is kept, rather than nothing", async () => {
     renderEditor();
 
@@ -912,6 +952,7 @@ describe("23. sending a selection into a field (10a.2)", () => {
     await fireEvent.keyUp(node);
   }
 
+  // @openspec landing-area#selected-part
   it("replaces the field with the selected run", async () => {
     renderEditor();
 
@@ -921,6 +962,7 @@ describe("23. sending a selection into a field (10a.2)", () => {
     expect(fieldOf("Back").innerHTML).toBe("Paris");
   });
 
+  // @openspec landing-area#at-the-caret
   it("adds it where the caret was left in that field", async () => {
     renderEditor();
     await type("Back", "the city of ");
@@ -934,6 +976,7 @@ describe("23. sending a selection into a field (10a.2)", () => {
 
   // The caret is cached per field, so touching another one after does not
   // move where this lands.
+  // @openspec landing-area#at-the-caret
   it("uses that field's caret, not the last one touched anywhere", async () => {
     renderEditor();
     await type("Back", "the city of ");
@@ -946,6 +989,7 @@ describe("23. sending a selection into a field (10a.2)", () => {
     expect(fieldOf("Back").innerHTML).toBe("the city of Paris");
   });
 
+  // @openspec landing-area#no-caret
   it("puts it on the end of a field whose caret was never left anywhere", async () => {
     renderEditor();
     await type("Back", "the city of ");
@@ -957,6 +1001,7 @@ describe("23. sending a selection into a field (10a.2)", () => {
   });
 
   // Adding to an empty field and replacing it are the same act.
+  // @openspec landing-area#empty-field
   it("will not add to a field that is empty", async () => {
     renderEditor();
 
@@ -970,6 +1015,7 @@ describe("23. sending a selection into a field (10a.2)", () => {
     expect(screen.getByRole("button", { name: "Add to field" })).toBeEnabled();
   });
 
+  // @openspec landing-area#nothing-selected
   it("sends the whole box when nothing in it is selected", async () => {
     renderEditor();
 
