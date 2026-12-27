@@ -57,6 +57,7 @@ describe("manifest permissions", () => {
     },
   );
 
+  // @openspec privacy#every-site
   it("never asks for every site", () => {
     for (const target of ["firefox", "chrome"]) {
       const extras = manifestExtras(target);

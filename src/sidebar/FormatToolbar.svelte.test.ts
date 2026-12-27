@@ -45,6 +45,7 @@ describe("1. the buttons Anki puts on its own toolbar", () => {
     expect(onCommand).toHaveBeenCalledWith(command);
   });
 
+  // @openspec field-editing#state-of-the-buttons
   it("shows which marks the selection already carries", () => {
     renderToolbar({
       marks: { b: true, i: false, u: false, sub: false, sup: false },
@@ -61,6 +62,7 @@ describe("1. the buttons Anki puts on its own toolbar", () => {
   });
 
   // 10.7: the shortcut is on the button, so it can be learned from the UI.
+  // @openspec field-editing#named-on-the-button
   it("names each shortcut on the control that uses it", () => {
     renderToolbar();
 

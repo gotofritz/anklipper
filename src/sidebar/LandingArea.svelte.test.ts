@@ -71,6 +71,7 @@ describe("2. sending a run of it into a field (10a.2)", () => {
 
   // A note type with eight fields is eight buttons wide in a sidebar a third
   // of a window across; a menu is one control however many there are.
+  // @openspec landing-area#first-field
   it("starts on the note type's first field", async () => {
     const { onSend } = renderLanding();
 
@@ -79,6 +80,7 @@ describe("2. sending a run of it into a field (10a.2)", () => {
     expect(onSend).toHaveBeenCalledWith("Front", TEXT, false);
   });
 
+  // @openspec landing-area#selected-part
   it("sends what is selected", async () => {
     const { onSend } = renderLanding();
 
@@ -90,6 +92,7 @@ describe("2. sending a run of it into a field (10a.2)", () => {
 
   // Nothing selected is not an error state: the common case is wanting the
   // lot, and refusing would be a dialog for something a button can just do.
+  // @openspec landing-area#nothing-selected
   it("sends the whole box when nothing is selected", async () => {
     const { onSend } = renderLanding();
 
@@ -98,6 +101,7 @@ describe("2. sending a run of it into a field (10a.2)", () => {
     expect(onSend).toHaveBeenCalledWith("Back", TEXT, false);
   });
 
+  // @openspec landing-area#choosing-the-field#note-type-changed
   it("offers the new field set when the note type changes", async () => {
     const { rerender } = renderLanding();
 
@@ -111,6 +115,7 @@ describe("2. sending a run of it into a field (10a.2)", () => {
   });
 
   // A chosen field that the new note type does not have would send nowhere.
+  // @openspec landing-area#chosen-field-gone
   it("falls back to the first field when the chosen one is gone", async () => {
     const { onSend, rerender } = renderLanding();
 
@@ -123,6 +128,7 @@ describe("2. sending a run of it into a field (10a.2)", () => {
     expect(onSend).toHaveBeenCalledWith("Text", TEXT, false);
   });
 
+  // @openspec landing-area#choosing-the-field#note-type-changed
   it("keeps the chosen field when the note type still has it", async () => {
     const { onSend, rerender } = renderLanding();
 
@@ -148,6 +154,7 @@ describe("3. adding to a field, or replacing it", () => {
     expect(onSend).toHaveBeenCalledWith("Front", "Paris", false);
   });
 
+  // @openspec landing-area#replace
   it("replaces when Replace field is pressed", async () => {
     const { onSend } = renderLanding();
 
@@ -165,6 +172,7 @@ describe("3. adding to a field, or replacing it", () => {
 
   // Adding to an empty field and replacing it produce the same field, so
   // offering both would be offering a choice that is not one.
+  // @openspec landing-area#empty-field
   it("will not add to a field that is empty", () => {
     renderLanding({ emptyFields: ["Front", "Back"] });
 

@@ -92,6 +92,7 @@ describe("addDeletion", () => {
     if (isErr(result)) expect(result.error.code).toBe("cloze-ordinal-invalid");
   });
 
+  // @openspec cloze#broken-markup
   it("refuses to mark a field whose existing markup does not parse (3.11)", () => {
     const result = addDeletion("half open {{c1::answer and more", {
       start: 0,
@@ -102,6 +103,7 @@ describe("addDeletion", () => {
     if (isErr(result)) expect(result.error.code).toBe("cloze-markup-malformed");
   });
 
+  // @openspec cloze#braces-in-the-text
   it("leaves braces in captured text alone when they round-trip (3.11)", () => {
     const source = "the literal {{ and }} braces";
     const text = marked(source, { ...rangeOf(source, "braces") });
@@ -171,6 +173,7 @@ describe("findMalformedCloze", () => {
 describe("removing deletions", () => {
   const text = "{{c1::one}} {{c2::two}} {{c3::three}}";
 
+  // @openspec cloze#numbers-kept
   it("removes by ordinal and leaves a gap; the rest keep their numbers (3.10)", () => {
     const without = removeDeletionsByOrdinal(text, 2);
 

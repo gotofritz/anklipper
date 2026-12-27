@@ -118,6 +118,7 @@ describe("sidebar panel", () => {
     expect(await screen.findByRole("status")).toHaveTextContent(/background/i);
   });
 
+  // @openspec sidebar-panel#not-reachable
   it("reports an unreachable background rather than staying blank", async () => {
     renderPanel({
       connect: async () => ({ kind: "unavailable", reason: "no-receiver" }),
@@ -133,12 +134,14 @@ describe("sidebar panel", () => {
 // fixed `::after` string reading `RT/OK`, which said "connected" whatever the
 // panel had actually found — so it is the real state or it is nothing.
 describe("the status marker", () => {
+  // @openspec sidebar-panel#not-asked-yet
   it("reads as unchecked while the background has not answered", () => {
     renderPanel({ connect: never, loadDraft: noDraft, subscribe: noChanges });
 
     expect(screen.getByRole("status")).toHaveTextContent("RT/--");
   });
 
+  // @openspec sidebar-panel#answered
   it("reads as connected once a context has answered", async () => {
     renderPanel({
       connect: async () => ({ kind: "connected", from: "background" }),
@@ -149,6 +152,7 @@ describe("the status marker", () => {
     expect(await screen.findByRole("status")).toHaveTextContent("RT/OK");
   });
 
+  // @openspec sidebar-panel#not-reachable
   it("distinguishes a failed check from an unmade one", async () => {
     renderPanel({
       connect: async () => ({ kind: "unavailable", reason: "no-receiver" }),
@@ -166,6 +170,7 @@ describe("the status marker", () => {
 // (`ANKLIPPER／0010`). A version nobody can trust is worse than none, so it
 // now renders the running extension's own.
 describe("the colophon", () => {
+  // @openspec sidebar-panel#version
   it("carries the version it was given", () => {
     renderPanel({
       connect: never,
@@ -189,6 +194,7 @@ describe("the colophon", () => {
 });
 
 describe("the captured draft", () => {
+  // @openspec sidebar-panel#nothing-captured
   it("says nothing has been captured yet", async () => {
     renderPanel({
       connect: never,
@@ -222,6 +228,7 @@ describe("the captured draft", () => {
   });
 
   // 5.4: a card silently missing its context is worse than one that says so.
+  // @openspec capture#warnings-are-shown
   it("names what could not be captured", async () => {
     renderPanel({
       connect: never,
@@ -243,6 +250,7 @@ describe("the captured draft", () => {
     ).toBeInTheDocument();
   });
 
+  // @openspec sidebar-panel#unreadable-card
   it("reports a draft it could not read rather than staying blank", async () => {
     renderPanel({
       connect: never,
@@ -261,6 +269,7 @@ describe("the captured draft", () => {
 // already open when the next capture happens. Reading once on mount would
 // leave it showing the previous card — or nothing at all.
 describe("a capture while the panel is open", () => {
+  // @openspec drafts#new-capture
   it("re-reads the draft when one is stored", async () => {
     let notify = () => {};
     let status: DraftStatus = { kind: "empty" };
@@ -365,6 +374,7 @@ describe("a second selection while a card is open", () => {
     };
   }
 
+  // @openspec drafts#asked
   it("asks rather than replacing what is open", async () => {
     panelWithPending();
 
@@ -376,6 +386,7 @@ describe("a second selection while a card is open", () => {
     );
   });
 
+  // @openspec drafts#use-the-new-selection
   it("opens the newer selection when the user says so", async () => {
     const { drafts, pending, reread } = panelWithPending();
     await screen.findByText(/newer selection is waiting/i);
@@ -396,6 +407,7 @@ describe("a second selection while a card is open", () => {
     });
   });
 
+  // @openspec drafts#keep-the-open-card
   it("keeps the card that is open when the user declines", async () => {
     const { drafts, pending, reread } = panelWithPending();
     await screen.findByText(/newer selection is waiting/i);
@@ -420,6 +432,7 @@ describe("a second selection while a card is open", () => {
 
 /** 7.3: the card is in Anki, the slot is handed over, and the panel says so. */
 describe("after the card has been added", () => {
+  // @openspec drafts#nothing-waiting
   it("confirms in the panel rather than falling back to the first-run text", async () => {
     let status: DraftStatus = {
       kind: "captured",
@@ -452,6 +465,7 @@ describe("after the card has been added", () => {
     expect(screen.queryByRole("textbox", { name: "Front" })).toBeNull();
   });
 
+  // @openspec drafts#one-waiting
   it("opens the selection that was waiting behind it", async () => {
     const waiting = otherDraft();
     let status: DraftStatus = {
@@ -498,6 +512,7 @@ describe("after the card has been added", () => {
  * throw away the caret, the cloze selection, and anything typed since.
  */
 describe("re-reading while the user is editing", () => {
+  // @openspec drafts#own-edits
   it("does not remount the editor for the same capture", async () => {
     let status: DraftStatus = {
       kind: "captured",
@@ -584,6 +599,7 @@ describe("granting the Anki host permission", () => {
 });
 
 describe("settings, from the panel", () => {
+  // @openspec settings#opened-from-the-sidebar
   it("offers a way into the settings", async () => {
     const openSettings = vi.fn();
     renderPanel({
@@ -606,6 +622,7 @@ describe("settings, from the panel", () => {
 
   // Test 8 of the M8 plan: the deck the card went into is what the next
   // capture starts from (8.5).
+  // @openspec adding-cards#the-last-deck#added
   it("remembers the deck a card was added to", async () => {
     const { drafts, remembered } = renderPanel({
       connect: never,
@@ -627,6 +644,7 @@ describe("settings, from the panel", () => {
     });
   });
 
+  // @openspec adding-cards#discarded
   it("remembers nothing when the card was only discarded", async () => {
     const { drafts, remembered } = renderPanel({
       connect: never,

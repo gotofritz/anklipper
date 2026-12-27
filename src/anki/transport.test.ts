@@ -92,6 +92,7 @@ describe("createTransport", () => {
     expect(calls).toHaveLength(1);
   });
 
+  // @openspec anki-connection#add-on-missing
   it("reads a readable non-2xx reply as addon-missing — something answered, but not AnkiConnect", async () => {
     const { transport } = transportWith(
       async () => new Response("<html>hello</html>", { status: 404 }),
@@ -102,6 +103,7 @@ describe("createTransport", () => {
     expect(isErr(reply) && reply.error.kind).toBe("addon-missing");
   });
 
+  // @openspec anki-connection#add-on-missing
   it("reads a 200 that is not JSON as addon-missing", async () => {
     const { transport } = transportWith(async () => new Response("not json"));
 

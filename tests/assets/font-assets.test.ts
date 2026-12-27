@@ -27,6 +27,7 @@ function fontUrlsInSkin(): string[] {
 }
 
 describe("skin font assets", () => {
+  // @openspec sidebar-panel#fonts
   it("references the three vendored font files", () => {
     expect(fontUrlsInSkin()).toEqual([
       "/fonts/Archivo-Variable.woff2",

@@ -109,6 +109,7 @@ describe("setField", () => {
     }
   });
 
+  // @openspec note-types#cleared-on-purpose
   it("clearing a field clears it from every stash, so the stash stays bounded", () => {
     // 3.2 remaps by name, so a name the user has deliberately emptied must
     // not come back from another note type's stash.
@@ -128,6 +129,7 @@ describe("setField", () => {
 });
 
 describe("setNoteType", () => {
+  // @openspec note-types#shared-names
   it("carries over fields the two note types share (3.2)", () => {
     const after = setNoteType(draft(), VOCAB);
 
@@ -136,6 +138,7 @@ describe("setNoteType", () => {
     expect(after.fields.Example).toBe("");
   });
 
+  // @openspec note-types#content-put-away
   it("stashes unmatched content instead of dropping it (3.2)", () => {
     const after = setNoteType(draft(), VOCAB);
 
@@ -153,6 +156,7 @@ describe("setNoteType", () => {
     expect(back.stash).toEqual({});
   });
 
+  // @openspec note-types#field-in-use
   it("never lets a restored value overwrite content that carried over", () => {
     // Basic → Cloze stashes both Basic fields; Cloze → Vocab then carries
     // a hand-typed Front back into Basic, where the stash also holds one.
@@ -242,6 +246,7 @@ describe("applyDefaults", () => {
 });
 
 describe("convertToCloze", () => {
+  // @openspec cloze#converted
   it("carries the primary field into the cloze note type's own (3.12)", () => {
     const result = convertToCloze(draft(), CLOZE);
 
@@ -384,6 +389,7 @@ describe("sending a selection to a field (10a.2)", () => {
     expect(isOk(sent) && sent.value.fields.Front).toBe("Paris");
   });
 
+  // @openspec landing-area#text-that-looks-like-markup
   it("escapes what it sends, since a field is HTML (10.2)", () => {
     const sent = sendToField(captured(), "5 < 6", { field: "Front" });
 
@@ -436,6 +442,7 @@ describe("sending a selection to a field (10a.2)", () => {
   });
 
   // The checkbox on.
+  // @openspec landing-area#replace
   it("replaces the whole field when asked to", () => {
     const before = unwrap(setField(captured(), "Front", "<b>anything</b>"));
     const sent = sendToField(before, "France", {
@@ -455,6 +462,7 @@ describe("sending a selection to a field (10a.2)", () => {
     if (isErr(sent)) expect(sent.error.code).toBe("unknown-field");
   });
 
+  // @openspec landing-area#box-unchanged
   it("leaves the landing area as it was", () => {
     const sent = sendToField(captured(), "Paris", { field: "Front" });
 
@@ -465,6 +473,7 @@ describe("sending a selection to a field (10a.2)", () => {
 });
 
 describe("provenance (3.6)", () => {
+  // @openspec capture#source-kept-as-captured
   it("keeps the source verbatim while the fields are edited freely", () => {
     const edited = unwrap(setField(draft(), "Front", "rewritten by hand"));
 
@@ -493,6 +502,7 @@ describe("refreshNoteType", () => {
     expect(after.fields).toEqual({ Front: "Paris", Reverse: "" });
   });
 
+  // @openspec note-types#field-gone
   it("stashes content whose field is gone rather than dropping it", () => {
     const before = unwrap(setField(draft(), "Back", "In France"));
 

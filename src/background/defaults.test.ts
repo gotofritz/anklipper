@@ -45,6 +45,7 @@ describe("resolveDefaults", () => {
   });
 
   // Test 8's first half.
+  // @openspec capture#last-deck
   it("prefers the deck last used over the configured default (8.5)", async () => {
     const defaults = await resolveDefaults({
       settings: createFakeSettingsStore({ defaultDeck: "Spanish::Verbs" }),

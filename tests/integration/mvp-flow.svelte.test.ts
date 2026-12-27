@@ -221,6 +221,7 @@ async function mark(name: string, text: string) {
 }
 
 describe("1. selection to a card in Anki", () => {
+  // @openspec adding-cards#sending#added
   it("captures, edits, and adds", async () => {
     const app = extension();
     await app.capture();
@@ -246,6 +247,7 @@ describe("1. selection to a card in Anki", () => {
 });
 
 describe("1a. the same flow for a cloze card", () => {
+  // @openspec cloze#markup-sent-as-it-is
   it("converts, marks two deletions, and adds the markup intact", async () => {
     const app = extension();
     await app.capture();
@@ -270,6 +272,7 @@ describe("1a. the same flow for a cloze card", () => {
 });
 
 describe("2. the draft is durable before anything renders it", () => {
+  // @openspec drafts#stored-at-once
   it("is in storage as soon as the capture finishes", async () => {
     const app = extension();
 
@@ -288,6 +291,7 @@ describe("3 to 4. an add that fails, and the retry that follows", () => {
     message: "nothing is listening on 127.0.0.1:8765",
   };
 
+  // @openspec adding-cards#try-again
   it("keeps the draft, retries it unchanged, and clears it once it lands", async () => {
     const app = extension();
     await app.capture();
@@ -321,6 +325,7 @@ describe("3 to 4. an add that fails, and the retry that follows", () => {
 });
 
 describe("5. reopening the sidebar", () => {
+  // @openspec drafts#reopened
   it("restores the draft, including what was typed into it", async () => {
     const app = extension();
     await app.capture();
@@ -343,6 +348,7 @@ describe("5. reopening the sidebar", () => {
 });
 
 describe("6. a card that landed", () => {
+  // @openspec drafts#nothing-waiting
   it("leaves nothing behind and says so", async () => {
     const app = extension();
     await app.capture();
@@ -388,6 +394,7 @@ describe("7. a second selection while the first is being edited", () => {
     expect(fieldOf("Back")).toHaveTextContent("Paris");
   });
 
+  // @openspec drafts#use-the-new-selection
   it("opens the newer one when that is what the user meant", async () => {
     const app = extension();
     await app.capture();
@@ -422,6 +429,7 @@ describe("7. a second selection while the first is being edited", () => {
  * but storage would be gone without the user having done anything at all.
  */
 describe("8. a background that was unloaded and started again", () => {
+  // @openspec drafts#background-unloaded
   it("still has the draft, and hands it to a sidebar opened afterwards", async () => {
     const app = extension();
     await app.capture();
@@ -449,6 +457,7 @@ describe("8. settings, remembered state, and a capture", () => {
   }
 
   // Test 7 of the M8 plan.
+  // @openspec capture#from-the-settings
   it("starts a new card on the configured deck, note type, and tags", async () => {
     const app = extension();
     await configure(app, {
@@ -470,6 +479,7 @@ describe("8. settings, remembered state, and a capture", () => {
   });
 
   // Test 9.
+  // @openspec capture#address-and-title
   it("puts the source URL in the field the settings map it to", async () => {
     const app = extension();
     await configure(app, {
@@ -485,6 +495,7 @@ describe("8. settings, remembered state, and a capture", () => {
   });
 
   // Test 8. Remembered, not configured: a reset leaves it alone (8.5).
+  // @openspec settings#remembered-things-stay
   it("starts the next card on the deck the last one went into, even after a reset", async () => {
     const app = extension();
     await configure(app, { defaultDeck: "Default" });
@@ -514,6 +525,7 @@ describe("8. settings, remembered state, and a capture", () => {
 
   // 8.2, asserted rather than assumed: this is the case that would otherwise
   // brick the extension for the one user it happened to.
+  // @openspec capture#settings-cannot-be-read
   it("still captures and adds when the stored settings are unreadable", async () => {
     const app = extension();
     await app.storage.set(SETTINGS_KEY, "wiped by something else");
@@ -571,6 +583,7 @@ describe("9. the editor at Anki's own shape", () => {
   }
 
   // 10.1: the collection's order, which is not the alphabetical one.
+  // @openspec note-types#fields-in-order
   it("renders a real note type's fields in the collection's own order", async () => {
     const app = withRecipe();
     await app.capture();
@@ -586,6 +599,7 @@ describe("9. the editor at Anki's own shape", () => {
     ).toEqual(["Title", "Ingredients", "Method", "Applies to"]);
   });
 
+  // @openspec note-types#fields-in-order
   it("submits every field of it", async () => {
     const app = withRecipe();
     await app.capture();
@@ -609,6 +623,7 @@ describe("9. the editor at Anki's own shape", () => {
 
   // 10.2: what reaches Anki is the markup Anki's own editor would have
   // written, which is the whole point of the rich field.
+  // @openspec field-editing#in-anki
   it("sends the formatting the user applied", async () => {
     const app = withRecipe();
     await app.capture();
@@ -627,6 +642,7 @@ describe("9. the editor at Anki's own shape", () => {
   });
 
   // 10.9: the collection's own tags, offered for completion.
+  // @openspec adding-cards#offered
   it("offers the tags the collection already holds", async () => {
     const app = withRecipe();
     await app.capture();
@@ -643,6 +659,7 @@ describe("9. the editor at Anki's own shape", () => {
 
   // 10.6, the milestone's test 6, across two captures and the store between
   // them: this is what makes several cards off one page fast.
+  // @openspec sticky-fields#carried-over
   it("carries a pinned field to the next card, and an unpinned one not at all", async () => {
     const app = withRecipe();
     await app.capture();
@@ -717,6 +734,7 @@ describe("10. the landing area survives the note type", () => {
     );
   }
 
+  // @openspec landing-area#shown
   it("holds the capture from the moment the sidebar opens", async () => {
     const app = extension();
     await app.capture();
@@ -746,6 +764,7 @@ describe("10. the landing area survives the note type", () => {
     expect(app.anki.added[0]?.fields["Example"]).toBe("Paris");
   });
 
+  // @openspec landing-area#the-captured-text-stays#note-type-changed
   it("still has it after a switch to a note type sharing no field name", async () => {
     const app = extension();
     await app.capture();
@@ -767,6 +786,7 @@ describe("10. the landing area survives the note type", () => {
     );
   });
 
+  // @openspec drafts#reopened
   it("survives the sidebar being closed and opened again (7.1)", async () => {
     const app = extension();
     await app.capture();

@@ -47,6 +47,7 @@ describe("content script", () => {
   });
 
   // Nothing reads the page until the user asks for a card there.
+  // @openspec capture#not-asked
   it("does not read the page until it is asked to", () => {
     const extract = vi.fn(() => CAPTURE);
 

@@ -22,6 +22,7 @@ describe("1. Anki's own chords (10.7)", () => {
     expect(press(chord)).toBe(command);
   });
 
+  // @openspec field-editing#on-a-mac
   it("takes the command key too, for a Mac", () => {
     expect(press({ key: "b", metaKey: true })).toBe("bold");
   });
@@ -49,6 +50,7 @@ describe("2. what it deliberately does not claim", () => {
   // Anki clears formatting with Ctrl+R, which is the browser's reload. 10.7
   // matches Anki only where there is no collision, so this one stays on the
   // toolbar button and nowhere else.
+  // @openspec field-editing#reload
   it("leaves Ctrl+R to the browser", () => {
     expect(press({ key: "r", ctrlKey: true })).toBeUndefined();
   });

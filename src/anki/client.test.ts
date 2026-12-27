@@ -92,6 +92,7 @@ describe("addNote", () => {
     expect(added).toEqual({ ok: true, value: 1496198395707 });
   });
 
+  // @openspec adding-cards#sending#added
   it("sends the documented params, tags included (8)", async () => {
     const { client, sent } = clientWith(() => ok(1));
 
@@ -110,6 +111,7 @@ describe("addNote", () => {
     });
   });
 
+  // @openspec cloze#markup-sent-as-it-is
   it("leaves cloze markup untouched on the wire (11)", async () => {
     const text = "the {{c1::capital}} of France is {{c2::Paris}}";
     const { client, sent } = clientWith(() => ok(1));
@@ -136,6 +138,7 @@ describe("addNote", () => {
     });
   });
 
+  // @openspec anki-connection#strange-reply
   it("rejects a 200 of the wrong shape as malformed-response rather than casting it (5)", async () => {
     const { client } = clientWith(() => ok("not a note id"));
 
@@ -146,6 +149,7 @@ describe("addNote", () => {
 });
 
 describe("connection causes", () => {
+  // @openspec anki-connection#anki-closed
   it("reads a refused connection as anki-not-running (3)", async () => {
     const sent: unknown[] = [];
     const fetch = vi.fn(async (_url: string | URL, init: RequestInit = {}) => {
@@ -178,6 +182,7 @@ describe("connection causes", () => {
     });
   });
 
+  // @openspec anki-connection#no-reply-in-time
   it("reports a reply that never arrives as timeout (6)", async () => {
     const fetch = vi.fn(
       (_url: string | URL, init: RequestInit = {}) =>
@@ -220,6 +225,7 @@ describe("connection causes", () => {
 });
 
 describe("host permission", () => {
+  // @openspec anki-connection#not-granted
   it("reports permission-missing before any request is attempted (3a)", async () => {
     const { client, fetch } = clientWith(() => ok(6), {
       hostPermission: false,
@@ -254,6 +260,7 @@ describe("host permission", () => {
 });
 
 describe("the optional API key (4.8)", () => {
+  // @openspec anki-connection#key-set
   it("carries the key on every action (3e)", async () => {
     const { client, sent } = clientWith(() => ok([]), { apiKey: API_KEY });
 
@@ -265,6 +272,7 @@ describe("the optional API key (4.8)", () => {
     expect(sent.every((one) => one.key === API_KEY)).toBe(true);
   });
 
+  // @openspec anki-connection#key-needed
   it("surfaces the add-on's key error as api-key-required (3e)", async () => {
     const { client } = clientWith(() => ({
       result: null,
@@ -276,6 +284,7 @@ describe("the optional API key (4.8)", () => {
     expect(isErr(decks) && decks.error.kind).toBe("api-key-required");
   });
 
+  // @openspec privacy#in-errors
   it("keeps the key out of every message and every diagnostic (3f)", async () => {
     const { client } = clientWith(() => ({
       result: null,
@@ -352,6 +361,7 @@ describe("decks and note types", () => {
     ]);
   });
 
+  // @openspec cloze#templates-not-readable
   it("falls back to the name heuristic when templates cannot be read", async () => {
     const { client } = clientWith((body) => {
       if (body.action === "modelNames") return ok(["Cloze"]);
@@ -377,6 +387,7 @@ describe("decks and note types", () => {
   // 10.1: the collection's own order, and nothing on the way through may sort
   // it. A note type whose fields read alphabetically by accident would prove
   // nothing, so this one is deliberately out of order.
+  // @openspec note-types#fields-in-order
   it("keeps the field order the collection reports", async () => {
     const { client } = clientWith((body) => {
       if (body.action === "modelNames") return ok(["Recipe"]);

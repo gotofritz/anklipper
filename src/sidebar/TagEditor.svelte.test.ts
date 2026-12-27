@@ -29,6 +29,7 @@ describe("the tag editor", () => {
     expect(screen.getByText(/no tags/i)).toBeInTheDocument();
   });
 
+  // @openspec adding-cards#typed
   it("hands over a typed tag and clears the box", async () => {
     const { onAdd } = renderEditor();
     const box = screen.getByLabelText(/add a tag/i);
@@ -41,6 +42,7 @@ describe("the tag editor", () => {
   });
 
   // A tag box that needs the mouse is a tag box nobody uses.
+  // @openspec adding-cards#typed
   it("hands over a tag typed and entered", async () => {
     const { onAdd } = renderEditor();
     const box = screen.getByLabelText(/add a tag/i);
@@ -59,6 +61,7 @@ describe("the tag editor", () => {
     expect(onAdd).not.toHaveBeenCalled();
   });
 
+  // @openspec adding-cards#removed
   it("removes the tag whose button was pressed", async () => {
     const { onRemove } = renderEditor();
 
@@ -73,6 +76,7 @@ describe("the tag editor", () => {
   // completion list that refused a new tag would make the first card of a new
   // subject impossible to tag.
   describe("completion from the collection (10.9)", () => {
+    // @openspec adding-cards#offered
     it("offers the tags Anki already holds", () => {
       renderEditor([], ["europe", "geo::capitals"]);
 
@@ -82,6 +86,7 @@ describe("the tag editor", () => {
       ).toBeInTheDocument();
     });
 
+    // @openspec adding-cards#offered
     it("leaves out the tags the card already carries", () => {
       renderEditor(["europe"], ["europe", "rivers"]);
 
@@ -93,6 +98,7 @@ describe("the tag editor", () => {
       ).toBeInTheDocument();
     });
 
+    // @openspec adding-cards#new-tag
     it("still takes a tag the collection has never seen", async () => {
       const { onAdd } = renderEditor([], ["europe"]);
       const box = screen.getByLabelText(/add a tag/i);

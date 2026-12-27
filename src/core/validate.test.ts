@@ -35,6 +35,7 @@ describe("validateDraft", () => {
     expect(validateDraft(draft())).toEqual([]);
   });
 
+  // @openspec adding-cards#no-deck
   it("reports a missing deck", () => {
     expect(codes(draft({ deck: "   " }))).toEqual(["deck-missing"]);
   });
@@ -81,6 +82,7 @@ describe("validateDraft", () => {
     expect(issues[0]?.tag).toBe("two words");
   });
 
+  // @openspec adding-cards#several-problems
   it("collects every issue rather than stopping at the first (3.4)", () => {
     expect(codes(draft({ deck: "", fields: {} }))).toEqual([
       "deck-missing",
@@ -134,6 +136,7 @@ describe("cloze validation (3.7)", () => {
 });
 
 describe("fields that hold markup (10.2)", () => {
+  // @openspec adding-cards#only-formatting
   it("counts a field with nothing but a line break as empty", () => {
     expect(codes(draft({ fields: { Front: "<br>" } }))).toEqual([
       "field-required",

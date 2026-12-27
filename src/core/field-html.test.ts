@@ -29,6 +29,7 @@ describe("1. plain text in, field HTML out", () => {
 
   // 10.3: what the extractor pulls off the page is plain text, and a page
   // that contains a tag must not become one in the user's collection.
+  // @openspec field-editing#captured-text
   it("does not let captured text become markup", () => {
     expect(fieldFromText("<script>alert(1)</script>")).toBe(
       "&lt;script&gt;alert(1)&lt;/script&gt;",
@@ -58,6 +59,7 @@ describe("2. field HTML in, plain text out", () => {
 
 describe("3. sanitising (10.5)", () => {
   // The hostile fixture the milestone's done-when asks for.
+  // @openspec field-editing#scripts-and-styles
   it("strips scripts, handlers, styles, and embeds", () => {
     const hostile = [
       "<script>fetch('https://evil.test')</script>",
@@ -87,6 +89,7 @@ describe("3. sanitising (10.5)", () => {
     );
   });
 
+  // @openspec field-editing#unknown-tags
   it("drops a tag it does not know but keeps what it wrapped", () => {
     expect(sanitizeFieldHtml('<span class="x">kept</span>')).toBe("kept");
   });
@@ -122,6 +125,7 @@ describe("4. runs, which is what the mapping is built on", () => {
 });
 
 describe("5. marks over a text range", () => {
+  // @openspec field-editing#applied
   it("bolds exactly the selected characters", () => {
     expect(applyMark("Paris is France", 0, 5, "b")).toBe(
       "<b>Paris</b> is France",
@@ -146,6 +150,7 @@ describe("5. marks over a text range", () => {
     expect(toggleMark("Paris", 0, 5, "b")).toBe("<b>Paris</b>");
   });
 
+  // @openspec field-editing#cleared
   it("clears every mark in the range and leaves the rest alone", () => {
     expect(clearMarks("<b>ab</b><i>cd</i>", 1, 3)).toBe("<b>a</b>bc<i>d</i>");
   });
