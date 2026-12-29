@@ -93,9 +93,6 @@ nobody edits by hand.
 - Accessible controls and labels, and tests of what the user sees.
 - `make qa` also builds for both browsers. The pre-commit hooks run in CI too.
   Generated files and the ones frip writes are excluded from the formatters.
-- frip manages `mk/`, `infra/` except `main.tf` and `imports.tf`, and the
-  workflows `audit-javascript.yml`, `pr-title.yml` and `terraform.yml`: don't
-  edit them here. This repository's own make targets go in `Makefile`.
 - The repository's settings are in `infra/main.tf` (Terraform): change them
   there, not on GitHub. A PR that touches it gets a plan, and the merge to
   `main` applies it.
