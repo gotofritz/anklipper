@@ -1,6 +1,6 @@
 # Shared by every TypeScript project that uses pnpm. Managed by frip: change it
-# here and run `frip adopt make typescript`, or keep a repository's own targets
-# in its Makefile.
+# only in a pull request of its own, then run `frip adopt make typescript --pr`.
+# A repository's own targets go in its Makefile.
 #
 # The targets run package.json's scripts, which have to be there: format,
 # format:check, lint, check (the types) and test. What builds the project is its
