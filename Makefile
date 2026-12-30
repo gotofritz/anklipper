@@ -10,7 +10,7 @@ BROWSER ?= firefox
 include mk/common.mk
 include mk/typescript.mk
 
-.PHONY: build dev preview scenarios sign
+.PHONY: build dev preview scenarios sign zip
 
 # adds to the shared qa
 qa: build
@@ -30,3 +30,6 @@ scenarios: $(INSTALLED) ## Check the specs, and that each scenario has a test (p
 
 sign: $(INSTALLED) ## Build for Firefox and sign it with Mozilla (see Releases in docs/developer-guide.md)
 	pnpm run sign
+
+zip: $(INSTALLED) ## Build for Firefox and zip it and its sources into .output/, as a release does
+	pnpm build

@@ -349,8 +349,10 @@ Going **listed** changes that, and is a decision rather than a flag:
   because the shipped code is bundled. `wxt.config.ts` keeps `docs/` and
   `.claude/` out of it.
 
-`.github/workflows/release.yml` attaches both to the GitHub Release, and —
-when the repository holds AMO credentials — a signed `.xpi` beside them.
+`.github/workflows/release-extension.yml`, which
+[frip](https://github.com/gotofritz/fripouille) shares between repositories,
+builds them with `make zip` and attaches both to the GitHub Release, and — when
+it has AMO credentials — a signed `.xpi` beside them.
 
 ### Signing, and why an unsigned build is not a release
 
@@ -384,48 +386,24 @@ manual step someone has to remember.
 
 #### Giving CI the same credentials
 
-**Settings → Secrets and variables → Actions → Secrets → Repository
-secrets → New repository secret**, twice:
+They are secrets of the environment `store-publishing`, which only the job that
+signs can read. Create it under **Settings → Environments**, add yourself under
+*Required reviewers* if a release should wait for you before it signs, and add
+two *environment secrets*:
 
 | Name | Value |
 | --- | --- |
 | `AMO_API_KEY` | the JWT issuer, `user:12345678:123` |
 | `AMO_API_SECRET` | the secret beside it |
 
-Then every release signs itself. Without them the signing step is skipped
-rather than failed — the zips still attach, and the release simply has no
-`.xpi`.
+Then every release signs itself. Without them the release has the zips and no
+`.xpi`, and the run of *Sign for Firefox* carries a warning that says so.
+Repository secrets with those names work too, but every workflow can read them.
+Never use *variables*: they are plaintext and appear in logs.
 
-Two ways to get this wrong, both silent:
-
-- **Not environment secrets.** GitHub lists *Environment secrets* first on
-  that page, and its only button leads to creating an environment, so it
-  reads like the only route. It is not: *Repository secrets* is further
-  down with its own button. An environment secret resolves only for a job
-  that declares `environment:`, and `release.yml` declares none — so putting
-  them there leaves `secrets.AMO_API_KEY` empty, the step skips its
-  `if: env.WEB_EXT_API_KEY != ''`, and the release quietly has no `.xpi`.
-- **Not variables.** Repository *variables* are plaintext and appear in
-  logs. The API secret is a secret.
-
-Check it worked on the next release run: *Sign for distribution* should run
-rather than skip, and the release page should carry an `.xpi` beside the two
-zips. If it skipped, the names are misspelled — they are matched exactly.
-
-#### If a release should wait for a human
-
-An environment is what gates a job on approval, and signing is a fair thing
-to gate. Create one — call it `release` — under **Settings → Environments**,
-add yourself under *Required reviewers*, move the two secrets to it, and add
-one line to the `artifact` job in `.github/workflows/release.yml`:
-
-```yaml
-    environment: release
-```
-
-Every release then pauses for approval before it signs. Do both halves or
-neither: moving the secrets to an environment without that line is exactly
-the silent skip above.
+Check it worked on the next release run: the release page should carry an
+`.xpi` beside the two zips. If the warning is there, the names are misspelled:
+they are matched exactly.
 
 Signing depends on the extension identity staying fixed. `GECKO_ID` in
 `src/manifest/manifest.ts` is what AMO keys the add-on to; changing it

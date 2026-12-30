@@ -1,0 +1,133 @@
+name: Release
+
+# release-please keeps a release pull request open, with the next version and its
+# notes from the Conventional Commits on main. Merging it publishes the release,
+# to which this adds the zips and the add-on signed by Mozilla.
+#
+# This file is a unit that frip shares between repositories,
+# github/release-extension: it names none of them. The repository has
+# release-please-config.json and .release-please-manifest.json, web-ext among its
+# development packages, and a `make zip` that leaves <name>-<version>-firefox.zip
+# and <name>-<version>-sources.zip in .output/, beside any other zip to publish.
+on:
+  push:
+    branches: [main]
+
+permissions: {}
+
+jobs:
+  release-please:
+    name: Prepare release
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      issues: write # the labels of the pull request
+      pull-requests: write
+    outputs:
+      released: ${{ steps.release.outputs.release_created }}
+      tag: ${{ steps.release.outputs.tag_name }}
+    steps:
+      - uses: googleapis/release-please-action@5c625bfb5d1ff62eadeeb3772007f7f66fdcf071 # v4.4.1
+        id: release
+        with:
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+  # The one job that runs the project's code, so it can only read.
+  build:
+    name: Build the zips
+    needs: release-please
+    if: needs.release-please.outputs.released == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: make zip
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: zips
+          path: .output/*.zip
+          if-no-files-found: error
+          include-hidden-files: true
+
+  attach:
+    name: Attach the zips
+    needs: [release-please, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: zips
+          path: zips
+      - name: Attach them to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ needs.release-please.outputs.tag }}
+        run: gh release upload "$TAG" zips/*.zip --clobber
+
+  # Firefox installs an add-on for good only when Mozilla has signed it. The keys
+  # are secrets of the environment store-publishing, which can ask a reviewer
+  # first. Without keys the release has the zips only. This runs no code of the
+  # project's: web-ext comes from npm, at the version package.json pins.
+  sign:
+    name: Sign for Firefox
+    needs: [release-please, attach]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: store-publishing
+    permissions:
+      contents: write
+    env:
+      WEB_EXT_API_KEY: ${{ secrets.AMO_API_KEY }}
+      WEB_EXT_API_SECRET: ${{ secrets.AMO_API_SECRET }}
+    steps:
+      - name: Look for the keys
+        id: keys
+        run: |
+          if [ -n "$WEB_EXT_API_KEY" ] && [ -n "$WEB_EXT_API_SECRET" ]; then
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::Not signed: AMO_API_KEY and AMO_API_SECRET are not secrets of the store-publishing environment"
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.keys.outputs.found == 'true'
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: steps.keys.outputs.found == 'true'
+        with:
+          node-version-file: .nvmrc
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: steps.keys.outputs.found == 'true'
+        with:
+          name: zips
+          path: zips
+      - name: Have Mozilla sign the Firefox build
+        if: steps.keys.outputs.found == 'true'
+        run: |
+          unzip -q zips/*-firefox.zip -d firefox
+          web_ext="$(node -p "require('./package.json').devDependencies['web-ext']")"
+          npx --yes "web-ext@$web_ext" sign --source-dir firefox --artifacts-dir signed \
+            --channel unlisted --upload-source-code zips/*-sources.zip
+      - name: Attach it to the release
+        if: steps.keys.outputs.found == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ needs.release-please.outputs.tag }}
+        run: gh release upload "$TAG" signed/*.xpi --clobber
