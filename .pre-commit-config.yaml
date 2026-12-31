@@ -39,10 +39,10 @@ repos:
       - id: markdownlint
         # .agents/ and .claude/ are shared rules and skills; CLAUDE.md is a
         # one-line import directive, not a document. CHANGELOG.md is written
-        # by commitizen, whose house style breaks MD004, MD012, and MD013
-        # on every release — a linter cannot win an argument with a generator,
-        # and nobody edits that file by hand anyway. OpenSpec wants each
-        # requirement on one line, however long. frip writes infra/README.md,
+        # by commitizen, whose house style breaks MD004 and MD012 on
+        # every release — a linter cannot win an argument with a generator,
+        # and nobody edits that file by hand anyway. OpenSpec puts
+        # no blank lines around its headings and lists. frip writes infra/README.md,
         # CONTRIBUTING.md and the pull request template, the same in every
         # repository.
         exclude: ^(\.agents/|\.claude/|openspec/|infra/README\.md$|CONTRIBUTING\.md$|\.github/PULL_REQUEST_TEMPLATE\.md$|CLAUDE\.md$|CHANGELOG\.md$)
