@@ -7,6 +7,7 @@ this repository.
 @.agents/rules/tdd.md
 @.agents/rules/openspec.md
 @.agents/rules/typescript.md
+@.agents/rules/browser-extension.md
 
 ## Architecture
 
