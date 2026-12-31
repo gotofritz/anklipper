@@ -20,3 +20,6 @@ synced:
     github/release-extension: {version: 2, path: .github/workflows/release-extension.yml}
     github/pr-template: {version: 1, path: .github/PULL_REQUEST_TEMPLATE.md}
     docs/contributing: {version: 1, path: CONTRIBUTING.md}
+    tooling/typescript: {version: 1, path: tsconfig.shared.json}
+    tooling/eslint: {version: 1, path: eslint.shared.js}
+    tooling/browser-extension: {version: 1, path: eslint.extension.js}
