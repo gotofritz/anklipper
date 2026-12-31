@@ -9,6 +9,13 @@ entry here leads to the document describing what it was meant to do, and an
 **As built** section at the top of that document records where it landed
 differently.
 
+## v1.0.1 (2026-12-31)
+
+
+### Bug fixes
+
+* leave frip's workflows out of Prettier ([#37](https://github.com/gotofritz/anklipper/issues/37)) ([ff331d7](https://github.com/gotofritz/anklipper/commit/ff331d7320bc55d79a5ac436b9f09b521bf8b5df))
+
 ## v1.0.0 (2026-08-26)
 
 
