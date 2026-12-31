@@ -25,3 +25,4 @@ synced:
     tooling/browser-extension: {version: 1, path: eslint.extension.js}
     tooling/gitignore: {version: 1, path: .gitignore}
     tooling/pre-commit: {version: 1, path: .pre-commit-config.yaml}
+    agents/browser-extension: {version: 1, path: .agents/rules/browser-extension.md}
