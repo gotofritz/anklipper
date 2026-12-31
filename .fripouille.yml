@@ -23,3 +23,5 @@ synced:
     tooling/typescript: {version: 1, path: tsconfig.shared.json}
     tooling/eslint: {version: 1, path: eslint.shared.js}
     tooling/browser-extension: {version: 1, path: eslint.extension.js}
+    tooling/gitignore: {version: 1, path: .gitignore}
+    tooling/pre-commit: {version: 1, path: .pre-commit-config.yaml}

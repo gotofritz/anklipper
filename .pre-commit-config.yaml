@@ -6,27 +6,43 @@ default_install_hook_types: [pre-commit, commit-msg]
 # them: change them where they start. Never rewrite them —
 # trailing spaces are a hard line break in Markdown, so "fixing" them
 # changes how a skill renders.
-exclude: ^(\.agents/|\.claude/(hooks|skills|plugins)/)
+#
+# public/fonts/ carries the vendored SIL OFL licence texts. They travel with the
+# fonts verbatim, so nothing here may rewrite them. The fonts themselves are
+# still checked for their size.
+exclude: ^(\.agents/|\.claude/(hooks|skills|plugins)/|public/fonts/.*\.txt$)
 
 repos:
+  # frip:begin tooling/pre-commit
+  # Checks for any language. The hooks that change line ends leave out files that
+  # come from elsewhere.
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: v6.0.0
     hooks:
-      # public/fonts/ carries the vendored SIL OFL licence texts. They travel
-      # with the fonts verbatim, so nothing here may rewrite them — the
-      # size guard below still applies, which is the hook that matters there.
-      - id: trailing-whitespace
-        exclude: ^public/fonts/
-      - id: end-of-file-fixer
-        exclude: ^public/fonts/
-      - id: check-yaml
+      - id: check-added-large-files
+      - id: check-case-conflict
       - id: check-json
       - id: check-merge-conflict
-      - id: check-case-conflict
+      - id: check-symlinks
+      - id: check-toml
+      - id: check-vcs-permalinks
+      - id: check-xml
+      - id: check-yaml
+      - id: destroyed-symlinks
+      - id: detect-private-key
+      - id: end-of-file-fixer
+        exclude: ^\.(agents|claude)/
+      - id: fix-byte-order-marker
+        exclude: ^\.(agents|claude)/
       - id: mixed-line-ending
-        exclude: ^public/fonts/
-      - id: check-added-large-files
-        args: [--maxkb=512]
+        exclude: ^\.(agents|claude)/
+      - id: trailing-whitespace
+        exclude: ^\.(agents|claude)/
+  - repo: https://github.com/pre-commit/pygrep-hooks
+    rev: v1.10.0
+    hooks:
+      - id: text-unicode-replacement-char
+  # frip:end tooling/pre-commit
 
   - repo: https://github.com/shellcheck-py/shellcheck-py
     rev: v0.11.0.1-1
