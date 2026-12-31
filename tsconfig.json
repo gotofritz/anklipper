@@ -1,12 +1,5 @@
 {
-  "extends": "./.wxt/tsconfig.json",
-  "compilerOptions": {
-    "strict": true,
-    "noUncheckedIndexedAccess": true,
-    "noUnusedLocals": true,
-    "noUnusedParameters": true,
-    "noImplicitReturns": true
-  },
+  "extends": ["./.wxt/tsconfig.json", "./tsconfig.shared.json"],
   "include": [".wxt/wxt.d.ts", "**/*.ts", "**/*.svelte"],
   "exclude": ["node_modules", ".output", "coverage"]
 }
