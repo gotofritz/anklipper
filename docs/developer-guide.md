@@ -13,7 +13,6 @@ For what the extension does and how to use it, see the
 - [`docs/design.md`](design.md) says how it is built and why. Read the section you
   are about to change.
 - [`openspec/changes/`](../openspec/changes/) has what is proposed and not built.
-- `docs/archive/` has the plans of the milestones, M1 to M13, that led to 1.0.0.
 
 ## Prerequisites
 
@@ -285,8 +284,8 @@ it as a Conventional Commit; a malformed title is dropped from the changelog
 silently, and the commit-msg hook cannot catch it, because that hook runs on
 the local commits the squash discards.
 
-Entries scoped `mN` are the milestones from before OpenSpec: `m3` is the plan in
-`docs/archive/03-*.md`.
+Entries scoped `mN` are the milestones from before OpenSpec: `m3` was the plan in
+`docs/archive/03-*.md`, now only in the git history, before #43.
 
 ### What the user reads, and where it is written
 
@@ -647,7 +646,8 @@ configured. Expect `api-key-required`.
 
 Note the AnkiConnect version you tested against. Its canonical repository has
 moved to SourceHut and the GitHub tree may lag, so "which version" is part of
-the result. What was confirmed so far is in `docs/archive/04-ankiconnect-adapter.md`.
+the result. What was confirmed so far was in
+`docs/archive/04-ankiconnect-adapter.md`, now only in the git history, before #43.
 
 ### 6. Capturing a selection
 
@@ -846,7 +846,6 @@ start, so change an endpoint and reload the extension before using
   proposal in `openspec/changes/`, and changes the specs when it is archived.
   [The rules](../.agents/rules/openspec.md) have the steps.
 - `docs/design.md` — how it is built, and why.
-- `docs/archive/` — the plans from before OpenSpec. History only.
 - `CHANGELOG.md` — generated.
 - `README.md` and `docs/user-guide.md` — for people using the extension, not
   building it. Keep them in plain language, and the README short.
