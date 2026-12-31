@@ -7,7 +7,7 @@ synced:
     make/common: {version: 3, path: mk/common.mk}
     github/settings: {version: 4, path: infra/modules/repository/main.tf}
     github/pr-title: {version: 2, path: .github/workflows/pr-title.yml}
-    make/typescript: {version: 1, path: mk/typescript.mk}
+    make/typescript: {version: 2, path: mk/typescript.mk}
     github/audit-javascript: {version: 1, path: .github/workflows/audit-javascript.yml}
     agents/common: {version: 4, path: .agents/rules/common.md}
     agents/deai: {version: 1, path: .agents/skills/deai/SKILL.md}
@@ -16,3 +16,5 @@ synced:
     agents/tdd: {version: 1, path: .agents/rules/tdd.md}
     agents/troglodyte: {version: 1, path: .agents/skills/troglodyte/SKILL.md}
     agents/typescript: {version: 1, path: .agents/rules/typescript.md}
+    github/ci-javascript: {version: 1, path: .github/workflows/ci-javascript.yml}
+    github/release-extension: {version: 1, path: .github/workflows/release-extension.yml}
