@@ -42,8 +42,9 @@ repos:
         # by release-please, whose house style breaks MD004, MD012, and MD013
         # on every release — a linter cannot win an argument with a generator,
         # and nobody edits that file by hand anyway. OpenSpec wants each
-        # requirement on one line, however long.
-        exclude: ^(\.agents/|\.claude/|openspec/|CLAUDE\.md$|CHANGELOG\.md$)
+        # requirement on one line, however long. frip writes infra/README.md and
+        # the pull request template, the same in every repository.
+        exclude: ^(\.agents/|\.claude/|openspec/|infra/README\.md$|\.github/PULL_REQUEST_TEMPLATE\.md$|CLAUDE\.md$|CHANGELOG\.md$)
 
   - repo: https://github.com/compilerla/conventional-pre-commit
     rev: v4.4.0
