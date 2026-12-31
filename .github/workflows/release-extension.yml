@@ -65,7 +65,9 @@ jobs:
         if: steps.runs.outputs.passed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: .github/scripts/release-extension.sh find | tee -a "$GITHUB_OUTPUT"
+        run: |
+          set -o pipefail
+          bash .github/scripts/release-extension.sh find | tee -a "$GITHUB_OUTPUT"
 
   # The one job that runs the project's code, so it can only read.
   build:
@@ -123,7 +125,7 @@ jobs:
           FOLDER: ${{ needs.find.outputs.folder }}
           TAG: ${{ needs.find.outputs.tag }}
         run: |
-          .github/scripts/release-extension.sh notes "$FOLDER" "$TAG" > notes.md
+          bash .github/scripts/release-extension.sh notes "$FOLDER" "$TAG" > notes.md
           # Beside another project, whose release stays the repository's latest.
           latest=true
           if [ "$FOLDER" != . ]; then latest=false; fi
@@ -194,8 +196,9 @@ jobs:
         env:
           FILE: ${{ steps.sign.outputs.file }}
         run: |
+          set -o pipefail
           mkdir updates
-          .github/scripts/release-extension.sh updates firefox/manifest.json "$TAG" "$FILE" updates/updates.json \
+          bash .github/scripts/release-extension.sh updates firefox/manifest.json "$TAG" "$FILE" updates/updates.json \
             | tee -a "$GITHUB_OUTPUT"
       - name: Tell installed copies
         if: steps.updates.outputs.branch != ''

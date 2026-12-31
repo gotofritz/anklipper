@@ -164,3 +164,24 @@ describe("telling installed copies", () => {
     expect(stderr).toContain("https://example.com/updates.json");
   });
 });
+
+describe("the release workflow", () => {
+  // A repository that got the script from frip has it without the executable bit.
+  it("runs the script with bash, and stops when it fails", () => {
+    const lines = readFileSync(
+      ".github/workflows/release-extension.yml",
+      "utf8",
+    )
+      .split("\n")
+      .map((line) => line.trim());
+    const calls = lines.filter(
+      (line) =>
+        line.includes("scripts/release-extension.sh ") && !line.startsWith("#"),
+    );
+    expect(calls).toHaveLength(3);
+    for (const call of calls) {
+      expect(call).toMatch(/^bash \.github\/scripts\//);
+    }
+    expect(lines.filter((line) => line === "set -o pipefail")).toHaveLength(2);
+  });
+});
