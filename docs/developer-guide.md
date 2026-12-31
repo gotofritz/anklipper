@@ -4,7 +4,7 @@ Anklipper is a browser extension that turns text you select on a web page
 into an Anki card, using the AnkiConnect add-on to talk to a local Anki.
 
 For what the extension does and how to use it, see the
-[README](../README.md).
+[user guide](user-guide.md).
 
 ## Where to look
 
@@ -308,9 +308,9 @@ re-add an override that drifts and it fails. The **name** is overridden on
 purpose, because `package.json`'s is the npm one and lower-case.
 
 Version notes are the changelog's, from pull request titles — which is the
-whole reason a malformed title is worse than an ugly one. The README sends
-users to the releases page for the `.xpi`, so the GitHub Release is where a
-user actually reads what changed.
+whole reason a malformed title is worse than an ugly one. The user guide
+sends users to the releases page for the `.xpi`, so the GitHub Release is
+where a user actually reads what changed.
 
 ### Nothing reaches Mozilla, and nothing is meant to
 
@@ -429,8 +429,8 @@ in the heading of its section in `CHANGELOG.md`, before you open the pull reques
    missing — see *Giving CI the same credentials* — so sign locally with
    `pnpm run sign` and upload the result.
 5. Install that `.xpi` in a clean Firefox profile and add one real card
-   before telling anyone. The README's install instructions are the steps to
-   follow.
+   before telling anyone. The [user guide's
+   install instructions](user-guide.md#installing-it) are the steps to follow.
 
 ## Testing
 
@@ -820,7 +820,8 @@ Open the settings from the sidebar's **Settings** button, or from
    Anki*, not *Anki is not running*.
 6. **The address is refused if it is not local.** Type
    `http://anki.example.test:8765` and save. Nothing is stored and the form
-   says why. This is the setting half of the promise the README makes.
+   says why. This is the setting half of the promise the user guide
+   makes.
 7. **The API key never leaves the store.** Set one, then check that nothing
    writes it out:
 
@@ -847,8 +848,8 @@ start, so change an endpoint and reload the extension before using
 - `docs/design.md` — how it is built, and why.
 - `docs/archive/` — the plans from before OpenSpec. History only.
 - `CHANGELOG.md` — generated.
-- `README.md` — for people using the extension, not building it. Keep it in
-  plain language.
+- `README.md` and `docs/user-guide.md` — for people using the extension, not
+  building it. Keep them in plain language, and the README short.
 
 `AGENTS.md` carries the full working rules: architecture constraints, the
 AnkiConnect rules, permission ceiling, commit conventions, and the failure

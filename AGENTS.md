@@ -85,8 +85,9 @@ nobody edits by hand.
 
 ## Only here
 
-- `README.md` is for people who use Anki and do not write software: plain
-  language, no build steps, and nothing that is not built yet.
+- `README.md`, which is short, and `docs/user-guide.md` are for people who use
+  Anki and do not write software: plain language, no build steps, and nothing that
+  is not built yet.
   `docs/developer-guide.md` is for people who build it. Update them when a
   change shows there. Scripts and versions stay in `package.json` and the files
   that pin them: point there.
