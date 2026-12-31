@@ -1,0 +1,208 @@
+name: Release
+
+# Publishes the version that a merged `make release` pull request carries: it
+# tags the commit, builds the zips, takes the text from CHANGELOG.md and has
+# Mozilla sign the Firefox build. It does nothing for a version that has its
+# release already.
+#
+# This file and .github/scripts/release-extension.sh are a unit that frip shares
+# between repositories, github/release-extension: they name none of them. The
+# extension's folder, the top one or another, has package.json with web-ext among
+# its development packages, CHANGELOG.md, .cz.toml, .nvmrc, and a `make zip` that
+# leaves <name>-<version>-firefox.zip and <name>-<version>-sources.zip in
+# .output/, beside any other zip to publish. It needs a workflow called CI, such
+# as github/ci-javascript.
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+
+permissions: {}
+
+# One at a time, so that two merges in a row do not publish the same version.
+concurrency:
+  group: release-extension
+  cancel-in-progress: false
+
+jobs:
+  find:
+    name: Look for a new version
+    # Only a push: a pull request from a fork can have a branch called main too.
+    if: >-
+      github.event.workflow_run.conclusion == 'success'
+      && github.event.workflow_run.event == 'push'
+      && github.event.workflow_run.head_branch == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      folder: ${{ steps.version.outputs.folder }}
+      tag: ${{ steps.version.outputs.tag }}
+    steps:
+      # A repository with two languages has two workflows called CI. Each starts
+      # this when it ends, and only the last one goes on.
+      - name: Look at the commit's runs of CI
+        id: runs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMIT: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          passed="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$COMMIT&event=push&per_page=100" \
+            --jq '[.workflow_runs[] | select(.name == "CI") | .conclusion == "success"] | all')"
+          echo "passed=$passed" | tee -a "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.runs.outputs.passed == 'true'
+        with:
+          # The commit that CI passed for, not the newest one.
+          ref: ${{ github.event.workflow_run.head_sha }}
+          persist-credentials: false
+
+      - name: Find a version that has no release
+        id: version
+        if: steps.runs.outputs.passed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: .github/scripts/release-extension.sh find | tee -a "$GITHUB_OUTPUT"
+
+  # The one job that runs the project's code, so it can only read.
+  build:
+    name: Build the zips
+    needs: find
+    if: needs.find.outputs.tag != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    env:
+      FOLDER: ${{ needs.find.outputs.folder }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: ${{ needs.find.outputs.folder }}/package.json
+      # No cache: what is published is built from the lockfile alone.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: ${{ needs.find.outputs.folder }}/.nvmrc
+      - run: pnpm install --frozen-lockfile
+        working-directory: ${{ needs.find.outputs.folder }}
+      - run: make -C "$FOLDER" zip
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: zips
+          path: ${{ needs.find.outputs.folder }}/.output/*.zip
+          if-no-files-found: error
+          include-hidden-files: true
+
+  publish:
+    name: Publish the release
+    needs: [find, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: zips
+          path: zips
+      - name: Publish it with the zips
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMIT: ${{ github.event.workflow_run.head_sha }}
+          FOLDER: ${{ needs.find.outputs.folder }}
+          TAG: ${{ needs.find.outputs.tag }}
+        run: |
+          .github/scripts/release-extension.sh notes "$FOLDER" "$TAG" > notes.md
+          # Beside another project, whose release stays the repository's latest.
+          latest=true
+          if [ "$FOLDER" != . ]; then latest=false; fi
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --target "$COMMIT" \
+            --title "$TAG" --notes-file notes.md --latest="$latest" zips/*.zip
+
+  # Firefox installs an add-on for good only when Mozilla has signed it. The keys
+  # are secrets of the environment store-publishing, which can ask a reviewer
+  # first. Without keys the release has the zips only. This runs no code of the
+  # project's: web-ext comes from npm, at the version package.json pins.
+  sign:
+    name: Sign for Firefox
+    needs: [find, publish]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: store-publishing
+    permissions:
+      contents: write
+    env:
+      WEB_EXT_API_KEY: ${{ secrets.AMO_API_KEY }}
+      WEB_EXT_API_SECRET: ${{ secrets.AMO_API_SECRET }}
+      FOLDER: ${{ needs.find.outputs.folder }}
+      TAG: ${{ needs.find.outputs.tag }}
+    steps:
+      - name: Look for the keys
+        id: keys
+        run: |
+          if [ -n "$WEB_EXT_API_KEY" ] && [ -n "$WEB_EXT_API_SECRET" ]; then
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::Not signed: AMO_API_KEY and AMO_API_SECRET are not secrets of the store-publishing environment"
+          fi
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.keys.outputs.found == 'true'
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: steps.keys.outputs.found == 'true'
+        with:
+          node-version-file: ${{ needs.find.outputs.folder }}/.nvmrc
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: steps.keys.outputs.found == 'true'
+        with:
+          name: zips
+          path: zips
+      - name: Have Mozilla sign the Firefox build
+        id: sign
+        if: steps.keys.outputs.found == 'true'
+        run: |
+          zip="$(basename zips/*-firefox.zip .zip)"
+          unzip -q "zips/$zip.zip" -d firefox
+          web_ext="$(jq -r '.devDependencies["web-ext"]' "$FOLDER/package.json")"
+          npx --yes "web-ext@$web_ext" sign --source-dir firefox --artifacts-dir signed \
+            --channel unlisted --upload-source-code zips/*-sources.zip
+          mv signed/*.xpi "$zip.xpi"
+          echo "file=$zip.xpi" >> "$GITHUB_OUTPUT"
+      - name: Attach it to the release
+        if: steps.keys.outputs.found == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FILE: ${{ steps.sign.outputs.file }}
+        run: gh release upload "$TAG" "$FILE" --repo "$GITHUB_REPOSITORY" --clobber
+      # Firefox reads the address that the manifest's update_url gives.
+      - name: Look where installed copies hear of it
+        id: updates
+        if: steps.keys.outputs.found == 'true'
+        env:
+          FILE: ${{ steps.sign.outputs.file }}
+        run: |
+          mkdir updates
+          .github/scripts/release-extension.sh updates firefox/manifest.json "$TAG" "$FILE" updates/updates.json \
+            | tee -a "$GITHUB_OUTPUT"
+      - name: Tell installed copies
+        if: steps.updates.outputs.branch != ''
+        uses: peaceiris/actions-gh-pages@84c30a85c19949d7eee79c4ff27748b70285e453 # v4.1.0
+        with:
+          github_token: ${{ github.token }}
+          publish_dir: ./updates
+          publish_branch: ${{ steps.updates.outputs.branch }}
+          user_name: "github-actions[bot]"
+          user_email: "github-actions[bot]@users.noreply.github.com"

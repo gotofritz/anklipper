@@ -262,25 +262,25 @@ They check whitespace and file hygiene, shell scripts, Markdown, Prettier
 formatting, ESLint, the test suite, and that the commit message follows
 Conventional Commits. CI runs the same hooks, so a commit that passes locally
 passes there. Vendored content under `.claude/skills/` and `.claude/plugins/`
-is excluded, as are the files release-please rewrites on every release —
-`CHANGELOG.md` from markdownlint, `.release-please-manifest.json` from
-Prettier.
+is excluded, as is `CHANGELOG.md`, which a release writes.
 
-CI additionally typechecks, tests, and builds both targets. Both jobs are
-required status checks on `main`: a red run blocks merge.
+CI runs `make qa`, which has the hooks, the types, the tests and the build for
+both targets. `main` waits for its last job, `JavaScript checks`: a red run
+blocks merge. The workflow, `ci-javascript.yml`, is shared between repositories
+by [frip](https://github.com/gotofritz/fripouille).
 
 ## Releases
 
-Releases come from Conventional Commits. release-please keeps a release pull
-request open on `main` summarising everything since the last release;
-merging it tags the version, publishes a GitHub Release, and attaches the
-built extension. Nothing is released until someone merges that PR.
+Releases come from Conventional Commits. `make release` works out the next
+version from them and writes it and its changelog on a branch. Merging that
+branch's pull request tags the version, publishes a GitHub Release, and attaches
+the built extension. Nothing is released until someone does.
 
 `CHANGELOG.md` is generated — never edit it by hand. One list, so there is
 never a question of which changelog to read.
 
 Pull requests are **squash-merged**, so the pull request title is the only
-commit that reaches `main` — and the only thing release-please renders. Write
+commit that reaches `main` — and the only thing the changelog renders. Write
 it as a Conventional Commit; a malformed title is dropped from the changelog
 silently, and the commit-msg hook cannot catch it, because that hook runs on
 the local commits the squash discards.
@@ -307,7 +307,7 @@ single user. `tests/manifest/generated-manifest.test.ts` holds the link now:
 re-add an override that drifts and it fails. The **name** is overridden on
 purpose, because `package.json`'s is the npm one and lower-case.
 
-Version notes are release-please's, from pull request titles — which is the
+Version notes are the changelog's, from pull request titles — which is the
 whole reason a malformed title is worse than an ugly one. The README sends
 users to the releases page for the `.xpi`, so the GitHub Release is where a
 user actually reads what changed.
@@ -349,8 +349,10 @@ Going **listed** changes that, and is a decision rather than a flag:
   because the shipped code is bundled. `wxt.config.ts` keeps `docs/` and
   `.claude/` out of it.
 
-`.github/workflows/release.yml` attaches both to the GitHub Release, and —
-when the repository holds AMO credentials — a signed `.xpi` beside them.
+`.github/workflows/release-extension.yml`, which
+[frip](https://github.com/gotofritz/fripouille) shares between repositories,
+builds them with `make zip` and attaches both to the GitHub Release, and — when
+it has AMO credentials — a signed `.xpi` beside them.
 
 ### Signing, and why an unsigned build is not a release
 
@@ -384,48 +386,24 @@ manual step someone has to remember.
 
 #### Giving CI the same credentials
 
-**Settings → Secrets and variables → Actions → Secrets → Repository
-secrets → New repository secret**, twice:
+They are secrets of the environment `store-publishing`, which only the job that
+signs can read. Create it under **Settings → Environments**, add yourself under
+*Required reviewers* if a release should wait for you before it signs, and add
+two *environment secrets*:
 
 | Name | Value |
 | --- | --- |
 | `AMO_API_KEY` | the JWT issuer, `user:12345678:123` |
 | `AMO_API_SECRET` | the secret beside it |
 
-Then every release signs itself. Without them the signing step is skipped
-rather than failed — the zips still attach, and the release simply has no
-`.xpi`.
+Then every release signs itself. Without them the release has the zips and no
+`.xpi`, and the run of *Sign for Firefox* carries a warning that says so.
+Repository secrets with those names work too, but every workflow can read them.
+Never use *variables*: they are plaintext and appear in logs.
 
-Two ways to get this wrong, both silent:
-
-- **Not environment secrets.** GitHub lists *Environment secrets* first on
-  that page, and its only button leads to creating an environment, so it
-  reads like the only route. It is not: *Repository secrets* is further
-  down with its own button. An environment secret resolves only for a job
-  that declares `environment:`, and `release.yml` declares none — so putting
-  them there leaves `secrets.AMO_API_KEY` empty, the step skips its
-  `if: env.WEB_EXT_API_KEY != ''`, and the release quietly has no `.xpi`.
-- **Not variables.** Repository *variables* are plaintext and appear in
-  logs. The API secret is a secret.
-
-Check it worked on the next release run: *Sign for distribution* should run
-rather than skip, and the release page should carry an `.xpi` beside the two
-zips. If it skipped, the names are misspelled — they are matched exactly.
-
-#### If a release should wait for a human
-
-An environment is what gates a job on approval, and signing is a fair thing
-to gate. Create one — call it `release` — under **Settings → Environments**,
-add yourself under *Required reviewers*, move the two secrets to it, and add
-one line to the `artifact` job in `.github/workflows/release.yml`:
-
-```yaml
-    environment: release
-```
-
-Every release then pauses for approval before it signs. Do both halves or
-neither: moving the secrets to an environment without that line is exactly
-the silent skip above.
+Check it worked on the next release run: the release page should carry an
+`.xpi` beside the two zips. If the warning is there, the names are misspelled:
+they are matched exactly.
 
 Signing depends on the extension identity staying fixed. `GECKO_ID` in
 `src/manifest/manifest.ts` is what AMO keys the add-on to; changing it
@@ -434,25 +412,19 @@ creates a different add-on, and every existing install stops updating.
 ### Forcing a version
 
 Versions are derived from the commits, and that is the point — but a version
-can be *stated* when the derivation would give the wrong answer.
-`"release-as": "<version>"` in `release-please-config.json` does it, and
-1.0.0 was cut that way: from 0.9.0 the commits alone would have derived
-0.10.0, and the release was a deliberate declaration that the extension was
-finished enough to install.
-
-**It is a one-release instruction, not a setting.** Left in place it pins
-every subsequent release PR to the same version, so it comes out in the
-change that follows the release it forced — which is what happened here.
-`"bump-minor-pre-major": false` beside it stays: past 1.0.0 a breaking
-change should bump the major, and that is what turns it back on.
+can be *stated* when the derivation would give the wrong answer, as 1.0.0 was.
+On the branch that `make release` made, change the version in `package.json` and
+in the heading of its section in `CHANGELOG.md`, before you open the pull request.
 
 ### The order of a release
 
 1. Merge the work. CI green on `main`.
-2. release-please opens or updates its release pull request. Read the
-   changelog entry it wrote — it is the pull request titles, and nothing else.
-3. Merge that pull request. It tags, publishes the release, builds, signs if
-   it can, and attaches the archives.
+2. Run `make release` on a clean checkout. It needs [uv](https://docs.astral.sh/uv/).
+   Read the changelog entry it wrote — it is the pull request titles, and
+   nothing else — then push the branch and open a pull request titled
+   `chore(release): v<version>`.
+3. Merge that pull request. Once CI has passed on `main`, the release workflow
+   tags, builds, publishes the release with the archives, and signs if it can.
 4. Check the release page has an `.xpi`. If it does not, the credentials are
    missing — see *Giving CI the same credentials* — so sign locally with
    `pnpm run sign` and upload the result.

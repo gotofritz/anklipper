@@ -1,0 +1,8 @@
+# The releases, tagged v<version>. Run through `make release`.
+[tool.commitizen]
+changelog_incremental = true
+name = "cz_conventional_commits"
+tag_format = "v$version"
+update_changelog_on_bump = true
+version_provider = "npm"
+version_scheme = "semver2"
