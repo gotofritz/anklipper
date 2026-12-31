@@ -79,7 +79,7 @@ it("restores the draft, including what was typed into it", async () => {
 ## Releases
 
 Pull requests are squash-merged, so the title is the only commit that reaches
-`main`. release-please reads it for the version and for `CHANGELOG.md`, which
+`main`. `make release` reads it for the version and for `CHANGELOG.md`, which
 nobody edits by hand.
 `docs/developer-guide.md` has the rest, under its release sections.
 
@@ -91,7 +91,7 @@ nobody edits by hand.
   change shows there. Scripts and versions stay in `package.json` and the files
   that pin them: point there.
 - Accessible controls and labels, and tests of what the user sees.
-- `make qa` also builds for both browsers. The pre-commit hooks run in CI too.
+- `make qa` also builds for both browsers. It runs the pre-commit hooks too.
   Generated files and the ones frip writes are excluded from the formatters.
 - The repository's settings are in `infra/main.tf` (Terraform): change them
   there, not on GitHub. A PR that touches it gets a plan, and the merge to

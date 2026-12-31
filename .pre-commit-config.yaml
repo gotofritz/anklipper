@@ -39,7 +39,7 @@ repos:
       - id: markdownlint
         # .agents/ and .claude/ are shared rules and skills; CLAUDE.md is a
         # one-line import directive, not a document. CHANGELOG.md is written
-        # by release-please, whose house style breaks MD004, MD012, and MD013
+        # by commitizen, whose house style breaks MD004, MD012, and MD013
         # on every release — a linter cannot win an argument with a generator,
         # and nobody edits that file by hand anyway. OpenSpec wants each
         # requirement on one line, however long. frip writes infra/README.md and
