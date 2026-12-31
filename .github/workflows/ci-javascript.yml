@@ -1,0 +1,122 @@
+name: CI
+
+# Runs `make qa` in every folder with a pnpm-lock.yaml, on the Node of its .nvmrc
+# and the pnpm that its package.json names.
+#
+# This file is a unit that frip shares between repositories, github/ci-javascript: it
+# names none of them. A repository adds a check to `qa` in its Makefile. Two
+# scripts of its own change the rest, and it can do without both:
+#   .github/scripts/ci-setup.sh      installs what the checks need
+#   .github/scripts/code-changed.sh  <base commit> javascript: prints code=false when
+#                                    a pull request changes nothing they read
+# The releases and the retries look for a workflow called CI.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# Not by the workflow's name: a repository with two languages has two called CI.
+concurrency:
+  group: ci-javascript-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  plan:
+    name: Plan the JavaScript checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      code: ${{ steps.code.outputs.code }}
+      folder: ${{ steps.projects.outputs.folder }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2 # a pull request is checked out merged: HEAD^1 is main
+          persist-credentials: false
+
+      - name: Look for changes the checks read
+        id: code
+        run: |
+          code=code=true
+          if [ "$GITHUB_EVENT_NAME" = pull_request ] && [ -f .github/scripts/code-changed.sh ]; then
+            code="$(bash .github/scripts/code-changed.sh "$(git rev-parse HEAD^1)" javascript)"
+          fi
+          case "$code" in
+            code=true | code=false) echo "$code" | tee -a "$GITHUB_OUTPUT" ;;
+            *) echo "::error::code-changed.sh printed '$code', not code=true or code=false"; exit 1 ;;
+          esac
+
+      - name: Find the projects
+        id: projects
+        run: |
+          first="$(git ls-files ':(glob)**/pnpm-lock.yaml' | head -n 1)"
+          if [ -z "$first" ]; then
+            echo "::error::no pnpm-lock.yaml in this repository: nothing was checked"
+            exit 1
+          fi
+          echo "folder=$(dirname "$first")" | tee -a "$GITHUB_OUTPUT"
+
+  qa:
+    name: make qa (JavaScript)
+    needs: plan
+    if: needs.plan.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Of the first project: one repository has one version of each.
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: ${{ needs.plan.outputs.folder }}/package.json
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: ${{ needs.plan.outputs.folder }}/.nvmrc
+          cache: pnpm
+          cache-dependency-path: "**/pnpm-lock.yaml"
+
+      - name: Install OpenSpec
+        if: hashFiles('openspec/**') != ''
+        run: npm install -g @fission-ai/openspec@2.4.1
+
+      - name: Install what the repository needs
+        if: hashFiles('.github/scripts/ci-setup.sh') != ''
+        run: bash .github/scripts/ci-setup.sh
+
+      - name: Check every project
+        run: |
+          while IFS= read -r file; do
+            dir="$(dirname "$file")"
+            echo "== $dir"
+            (cd "$dir" && pnpm install --frozen-lockfile < /dev/null)
+            make -C "$dir" qa < /dev/null
+          done < <(git ls-files ':(glob)**/pnpm-lock.yaml')
+
+      - name: No file changed
+        run: git diff --exit-code
+
+  # The check that main waits for: github/settings requires it by this name.
+  passed:
+    name: JavaScript checks
+    needs: [plan, qa]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Every job passed or was skipped
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "$RESULTS"
+          for result in $RESULTS; do
+            case "$result" in
+              success | skipped) ;;
+              *) exit 1 ;;
+            esac
+          done

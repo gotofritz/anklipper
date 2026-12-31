@@ -10,10 +10,10 @@ BROWSER ?= firefox
 include mk/common.mk
 include mk/typescript.mk
 
-.PHONY: build dev preview scenarios sign zip
+.PHONY: build dev hooks preview scenarios sign zip
 
 # adds to the shared qa
-qa: build
+qa: build hooks
 
 build: $(INSTALLED) ## Build for Firefox and Chrome into .output/
 	pnpm build
@@ -21,6 +21,10 @@ build: $(INSTALLED) ## Build for Firefox and Chrome into .output/
 
 dev: $(INSTALLED) ## Run in a browser, reloading on change (BROWSER=firefox or chrome)
 	pnpm $(if $(filter chrome,$(BROWSER)),dev:chrome,dev)
+
+# Those of qa itself run on their own.
+hooks: $(INSTALLED) ## Run the pre-commit hooks that are not part of qa on every file (needs pre-commit)
+	SKIP=prettier,eslint,vitest pre-commit run --all-files
 
 preview: $(INSTALLED) ## Show each state of the sidebar in a plain page, without a browser extension
 	pnpm preview
