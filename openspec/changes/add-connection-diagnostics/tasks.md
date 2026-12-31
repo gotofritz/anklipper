@@ -19,5 +19,5 @@
 
 ## 4. Documents
 
-- [ ] 4.1 `README.md`: what to do when Anki cannot be reached
+- [ ] 4.1 `docs/user-guide.md`: what to do when Anki cannot be reached
 - [ ] 4.2 Try it in Firefox: close Anki, open it, check again

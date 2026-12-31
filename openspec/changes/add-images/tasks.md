@@ -26,5 +26,5 @@
 
 ## 5. Documents and a trial
 
-- [ ] 5.1 `README.md` and `docs/design.md`
+- [ ] 5.1 `docs/user-guide.md` and `docs/design.md`
 - [ ] 5.2 In a real Anki: *Check Media* finds no unused file after a session
