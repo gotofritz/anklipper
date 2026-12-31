@@ -18,3 +18,4 @@ synced:
     agents/typescript: {version: 1, path: .agents/rules/typescript.md}
     github/ci-javascript: {version: 1, path: .github/workflows/ci-javascript.yml}
     github/release-extension: {version: 1, path: .github/workflows/release-extension.yml}
+    github/pr-template: {version: 1, path: .github/PULL_REQUEST_TEMPLATE.md}
