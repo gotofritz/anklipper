@@ -74,7 +74,6 @@ it("restores the draft, including what was typed into it", async () => {
   a reference to no scenario.
 - It does not check `openspec/changes/`: add the references in the PR that
   archives the change.
-- `docs/archive/` holds the plans from before OpenSpec. History only.
 
 ## Releases
 
