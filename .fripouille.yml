@@ -9,7 +9,7 @@ synced:
     github/pr-title: {version: 2, path: .github/workflows/pr-title.yml}
     make/typescript: {version: 2, path: mk/typescript.mk}
     github/audit-javascript: {version: 1, path: .github/workflows/audit-javascript.yml}
-    agents/common: {version: 5, path: .agents/rules/common.md}
+    agents/common: {version: 6, path: .agents/rules/common.md}
     agents/deai: {version: 1, path: .agents/skills/deai/SKILL.md}
     agents/openspec: {version: 1, path: .agents/rules/openspec.md}
     agents/ponytail: {version: 1, path: .agents/skills/ponytail/SKILL.md}
@@ -26,3 +26,4 @@ synced:
     tooling/gitignore: {version: 1, path: .gitignore}
     tooling/pre-commit: {version: 1, path: .pre-commit-config.yaml}
     agents/browser-extension: {version: 1, path: .agents/rules/browser-extension.md}
+    agents/share-improvement: {version: 1, path: .agents/skills/share-improvement/SKILL.md}
